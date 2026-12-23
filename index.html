@@ -1,0 +1,3527 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="המורה" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#060a14" />
+  <title>המורה — AI English Coach</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1120'/%3E%3Cstop offset='100%25' stop-color='%2303060c'/%3E%3C/linearGradient%3E%3ClinearGradient id='ring' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='50%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='url(%23ring)' stroke-width='6' opacity='0.95'/%3E%3Ccircle cx='90' cy='90' r='48' fill='%230f172a' stroke='%2322d3ee' stroke-width='1.5' opacity='0.6'/%3E%3Ctext x='90' y='103' text-anchor='middle' font-family='Inter, Arial, sans-serif' font-size='44' font-weight='800' fill='%23f8fafc'%3EEn%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D7%94%D7%9E%D7%95%D7%A8%D7%94%20-%20AI%20English%20Coach%22%2C%22short_name%22%3A%22%D7%94%D7%9E%D7%95%D7%A8%D7%94%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23060a14%22%2C%22theme_color%22%3A%22%23060a14%22%2C%22start_url%22%3A%22.%2F%22%7D" />
+  <style>
+    :root {
+      --bg-base: #060a14;
+      --bg-elevated: #0c1324;
+      --surface: rgba(13, 21, 38, 0.78);
+      --surface-solid: #10192e;
+      --surface-card: rgba(17, 26, 46, 0.76);
+      --surface-hover: rgba(25, 38, 66, 0.88);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --border-glow: rgba(34, 211, 238, 0.42);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --accent-grad: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #6366f1 100%);
+      --user-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(52, 211, 153, 0.32);
+
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(251, 191, 36, 0.34);
+
+      --danger: #fb7185;
+      --danger-solid: #e11d48;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(251, 113, 133, 0.35);
+
+      --shadow: 0 12px 36px rgba(2, 6, 23, 0.45);
+      --shadow-glow: 0 0 28px rgba(34, 211, 238, 0.18);
+      --radius: 20px;
+      --radius-sm: 13px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.17), transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.08), transparent 44%),
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Heebo", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: rgba(8, 13, 25, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    @media (min-width: 700px) {
+      .app-shell {
+        margin: 14px 0;
+        height: calc(100vh - 28px);
+        border-radius: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.08);
+        overflow: hidden;
+      }
+    }
+
+    /* Header */
+    .header {
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      background: rgba(9, 15, 29, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #0f172a, #090e1c);
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22), inset 0 0 12px rgba(99, 102, 241, 0.22);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .ai-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      direction: ltr;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+      width: fit-content;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover { border-color: var(--border-glow); }
+
+    .mode-pill.online {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .mode-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 26, 46, 0.8);
+      color: var(--text);
+      border-radius: 12px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .icon-btn.active {
+      background: var(--cyan-soft);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+    }
+
+    .icon-btn.summary-btn {
+      background: var(--accent-grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .icon-btn.summary-btn:hover { filter: brightness(1.08); }
+
+    /* Mic Quick Access Button Status Dot */
+    .mic-status-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 6px var(--warning);
+      border: 1px solid #090f1d;
+    }
+    .mic-status-dot.granted { background: var(--success); box-shadow: 0 0 7px var(--success); }
+    .mic-status-dot.denied { background: var(--danger); box-shadow: 0 0 7px var(--danger); }
+
+    .hide-mobile { display: none; }
+    @media (min-width: 520px) { .hide-mobile { display: inline; } }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .view.active { display: flex; }
+
+    /* Welcome / Topics Screen */
+    .welcome-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px calc(28px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hero-card {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.16), transparent 48%),
+        var(--surface-card);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Glowing AI Voice Orb */
+    .orb-wrap {
+      width: 58px;
+      height: 58px;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #22d3ee, #3b82f6, #6366f1, #22d3ee);
+      animation: spinOrb 6s linear infinite;
+      opacity: 0.9;
+      padding: 2px;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    }
+
+    .orb-core {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #22d3ee 0%, #2563eb 55%, #312e81 100%);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45), 0 0 42px rgba(99, 102, 241, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      animation: breatheOrb 3.2s ease-in-out infinite;
+    }
+
+    .orb-bar {
+      width: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92);
+      animation: waveIdle 1.4s ease-in-out infinite;
+    }
+    .orb-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .orb-bar:nth-child(2) { height: 18px; animation-delay: 0.2s; }
+    .orb-bar:nth-child(3) { height: 12px; animation-delay: 0.4s; }
+
+    @keyframes spinOrb { to { transform: rotate(360deg); } }
+    @keyframes breatheOrb {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes waveIdle {
+      0%, 100% { transform: scaleY(0.75); opacity: 0.85; }
+      50% { transform: scaleY(1.25); opacity: 1; }
+    }
+
+    .hero-card h1 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #f8fafc 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: 0.2px;
+    }
+
+    .hero-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .features-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .feature-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Quick Mic Strip on Home */
+    .mic-quick-strip {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mic-quick-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mic-quick-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .mic-quick-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mic-quick-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .mic-quick-sub.granted { color: var(--success); }
+    .mic-quick-sub.denied { color: var(--danger); }
+
+    /* Speed Card */
+    .speed-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .speed-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .speed-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      padding: 3px 10px;
+      border-radius: 999px;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .speed-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 4px 2px 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .topics-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .topic-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+      transition: all 0.18s ease;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .topic-card:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow), var(--shadow-glow);
+    }
+
+    .topic-card:hover::before { opacity: 1; }
+    .topic-card:active { transform: scale(0.985); }
+
+    .topic-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topic-emoji {
+      font-size: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topic-en {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      direction: ltr;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      opacity: 0.85;
+    }
+
+    .topic-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .topic-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    .custom-topic-box {
+      margin-top: 12px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .custom-topic-box input {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background: rgba(6, 10, 20, 0.75);
+      color: var(--text);
+    }
+
+    .custom-topic-box input::placeholder { color: #64748b; }
+    .custom-topic-box input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .primary-btn {
+      background: var(--accent-grad);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: scale(0.97); }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .secondary-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .connect-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.11), rgba(99, 102, 241, 0.13));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #e0f2fe;
+      line-height: 1.5;
+    }
+
+    /* Chat View */
+    .chat-toolbar {
+      background: rgba(9, 15, 29, 0.72);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-speed {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .toolbar-speed span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .toolbar-speed .speed-val {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      direction: ltr;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .topic-indicator {
+      align-self: center;
+      background: rgba(17, 26, 46, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      color: var(--cyan);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 90%;
+    }
+
+    .msg-group.ai { align-self: flex-end; } /* In RTL, visual LEFT */
+    .msg-group.user { align-self: flex-start; } /* In RTL, visual RIGHT */
+
+    .msg-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .msg-group.ai .msg-meta { justify-content: flex-end; direction: ltr; color: var(--cyan); opacity: 0.85; }
+    .msg-group.user .msg-meta { justify-content: flex-start; color: #a5b4fc; }
+
+    .bubble {
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 16px;
+      line-height: 1.52;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .bubble.ai {
+      background: rgba(16, 25, 46, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-left: 3px solid var(--cyan);
+      color: var(--text);
+      border-bottom-left-radius: 6px;
+      direction: ltr;
+      text-align: left;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+    }
+
+    .bubble.user {
+      background: var(--user-grad);
+      color: #ffffff;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-bottom-right-radius: 6px;
+      direction: ltr;
+      text-align: left;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .bubble.user.rtl-text {
+      direction: rtl;
+      text-align: right;
+    }
+
+    .listening-mask {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .listening-mask .en-text {
+      filter: blur(8px);
+      user-select: none;
+      opacity: 0.28;
+      transition: all 0.2s ease;
+    }
+
+    .listening-mask.revealed .en-text {
+      filter: none;
+      user-select: auto;
+      opacity: 1;
+    }
+
+    .mask-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(10, 17, 34, 0.55);
+      border-radius: 15px;
+      direction: rtl;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .listening-mask.revealed .mask-overlay { display: none; }
+
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      direction: rtl;
+    }
+
+    .pill-action {
+      border: 1px solid var(--border);
+      background: rgba(17, 26, 46, 0.85);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .pill-action:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+    .pill-action:active { transform: scale(0.96); }
+
+    .translation-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .correction-card {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #d1fae5;
+      direction: rtl;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .correction-head {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .correction-en {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ecfdf5;
+      direction: ltr;
+      text-align: left;
+      background: rgba(6, 78, 59, 0.38);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+      background: rgba(16, 25, 46, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 16px;
+      align-self: flex-end;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.35; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Suggestions Drawer */
+    .suggestions-panel {
+      display: none;
+      margin: 0 12px 8px;
+      background: rgba(31, 25, 13, 0.9);
+      border: 1px solid var(--warning-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      backdrop-filter: blur(12px);
+    }
+    .suggestions-panel.open { display: flex; }
+
+    .suggestions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--warning);
+    }
+
+    .suggestion-item {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suggestion-en {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .suggestion-he {
+      font-size: 12px;
+      color: var(--muted);
+      direction: rtl;
+      text-align: right;
+    }
+
+    .suggestion-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Composer */
+    .composer {
+      background: rgba(9, 15, 29, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stuck-btn {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .stuck-btn:hover { background: rgba(245, 158, 11, 0.22); }
+
+    .status-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .status-note.recording {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    textarea#userInput {
+      flex: 1;
+      resize: none;
+      min-height: 46px;
+      max-height: 110px;
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 11px 13px;
+      font-size: 15px;
+      line-height: 1.4;
+      font-family: inherit;
+      background: rgba(6, 10, 20, 0.85);
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    textarea#userInput::placeholder { color: #64748b; }
+    textarea#userInput:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .send-btn {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 15px;
+      border: none;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+    }
+    .send-btn:hover { filter: brightness(1.08); }
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .mic-btn {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #16223d 100%);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.16s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(34, 211, 238, 0.15);
+    }
+
+    .mic-btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.2);
+    }
+    .mic-btn:active { transform: scale(0.985); }
+
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+      border-color: #fda4af;
+      box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.22), 0 8px 24px rgba(225, 29, 72, 0.45);
+      animation: pulseRec 1.4s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.26); }
+      50% { box-shadow: 0 0 0 11px rgba(244, 63, 94, 0.08); }
+    }
+
+    .btn-wave {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+    .mic-btn.recording .btn-wave { display: inline-flex; }
+    .btn-wave span {
+      width: 3px;
+      border-radius: 99px;
+      background: #fff;
+      animation: waveRec 0.9s ease-in-out infinite;
+    }
+    .btn-wave span:nth-child(1) { height: 7px; animation-delay: 0s; }
+    .btn-wave span:nth-child(2) { height: 15px; animation-delay: 0.18s; }
+    .btn-wave span:nth-child(3) { height: 10px; animation-delay: 0.36s; }
+    .btn-wave span:nth-child(4) { height: 14px; animation-delay: 0.54s; }
+
+    @keyframes waveRec {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.25); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      background: #0d1527;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+      color: var(--text);
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13.5px;
+      line-height: 1.52;
+    }
+
+    .modal-footer {
+      padding: 12px 18px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: rgba(8, 13, 25, 0.85);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field small {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="url"],
+    .field select {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      background: rgba(6, 10, 20, 0.85);
+      color: var(--text);
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row-inline input, .row-inline select { flex: 1; }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(17, 26, 46, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .privacy-box {
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: #cffafe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .privacy-box code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--cyan);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Mic Diagnostic Modal Elements */
+    .mic-diag-card {
+      background: rgba(17, 26, 46, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mic-state-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .state-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+    .state-badge.granted {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .state-badge.denied {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .eq-meter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      background: rgba(6, 10, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+    }
+
+    .eq-bar {
+      width: 8px;
+      height: 6px;
+      min-height: 6px;
+      max-height: 30px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #22d3ee, #6366f1);
+      transition: height 0.08s ease;
+    }
+
+    .guide-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(6, 10, 20, 0.65);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .guide-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guide-tab.active {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    .guide-panel {
+      background: rgba(17, 26, 46, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .guide-panel ol {
+      margin: 6px 0 0;
+      padding-right: 18px;
+    }
+
+    .guide-panel li { margin-bottom: 5px; }
+
+    .guide-panel strong { color: var(--text); }
+
+    .summary-section {
+      background: rgba(17, 26, 46, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .summary-section h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .summary-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .summary-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .summary-en {
+      direction: ltr;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(70px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #f8fafc;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .error-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #fecdd3;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      align-self: stretch;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo">En</div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">המורה</span>
+            <span class="ai-tag">AI</span>
+          </div>
+          <button type="button" class="mode-pill" id="modePill" title="פתח הגדרות חיבור">
+            <span class="mode-dot"></span>
+            <span id="modePillText">מצב אופליין</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="micSetupBtn" title="הגדרות ואישור מיקרופון">
+          🎙
+          <span class="mic-status-dot" id="headerMicDot"></span>
+          <span class="hide-mobile">מיקרופון</span>
+        </button>
+        <button type="button" class="icon-btn hidden" id="backTopicsBtn" title="חזרה לנושאים">
+          🏠
+        </button>
+        <button type="button" class="icon-btn hidden" id="listenToggleBtn" title="מצב שמיעה - הסתר טקסט">
+          👁
+        </button>
+        <button type="button" class="icon-btn summary-btn hidden" id="summaryBtn" title="סיים וסכם שיחה">
+          📋 <span class="hide-mobile">סכם</span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" title="הגדרות וקול">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Topic Selection -->
+    <section class="view active" id="homeView">
+      <div class="welcome-scroll">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="orb-wrap" aria-hidden="true">
+              <div class="orb-ring"></div>
+              <div class="orb-core">
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+              </div>
+            </div>
+            <div>
+              <h1>הגיע הזמן לדבר אנגלית בלי לחץ</h1>
+              <div class="hero-subtitle">אימון קולי אינטראקטיבי בקצב שלך</div>
+            </div>
+          </div>
+          <p>בחר נושא ונתחיל שיחה רגועה. המיקרופון לא חותך אותך כשאתה עוצר לחשוב, אפשר להאט כל משפט, ותמיד יש כפתור עזרה אם נתקעת.</p>
+          <div class="features-strip">
+            <span class="feature-chip">🐢 קצב איטי וברור</span>
+            <span class="feature-chip">🎙 לחץ לדבר בלי קטיעות</span>
+            <span class="feature-chip">💡 2 רעיונות כשנתקעים</span>
+            <span class="feature-chip">📋 סיכום סיום</span>
+          </div>
+        </div>
+
+        <!-- Quick Mic Access Bar -->
+        <div class="mic-quick-strip">
+          <div class="mic-quick-info">
+            <div class="mic-quick-icon">🎙</div>
+            <div>
+              <div class="mic-quick-title">הרשאת מיקרופון בדפדפן</div>
+              <div class="mic-quick-sub" id="homeMicSub">לחץ לבדיקה או אישור מהיר לפני השיחה</div>
+            </div>
+          </div>
+          <button type="button" class="secondary-btn" id="homeMicQuickBtn">אישור ובדיקה</button>
+        </div>
+
+        <div class="speed-card">
+          <div class="speed-row">
+            <span class="speed-label">מהירות ההקראה</span>
+            <span class="speed-badge" id="homeSpeedVal">0.72x · איטי וברור</span>
+          </div>
+          <input type="range" id="homeSpeedRange" min="0.50" max="1.10" step="0.02" value="0.72" />
+          <div class="speed-hints">
+            <span>איטי מאוד (0.5x)</span>
+            <span>רגוע (0.72x)</span>
+            <span>טבעי (1.0x)</span>
+          </div>
+        </div>
+
+        <div class="section-title">על מה בא לך לדבר היום?</div>
+        <div class="topics-grid" id="topicsGrid"></div>
+
+        <div class="custom-topic-box">
+          <input type="text" id="customTopicInput" placeholder="או כתוב נושא חופשי משלך (עברית או אנגלית)..." />
+          <button type="button" class="primary-btn" id="startCustomBtn">התחל</button>
+        </div>
+
+        <div class="connect-banner" id="connectBanner">
+          <div>
+            <strong>רוצה שיחה חופשית וחכמה ללא הגבלה?</strong><br />
+            האפליקציה עובדת כבר עכשיו בתסריטים מוכנים. לחיבור שיחה חיה עם Gemini, פתח הגדרות (⚙️) והזן מפתח אישי.
+          </div>
+          <button type="button" class="primary-btn" id="bannerSettingsBtn">חיבור</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Active Conversation -->
+    <section class="view" id="chatView">
+      <div class="chat-toolbar">
+        <div class="toolbar-speed">
+          <span>🐢 קצב</span>
+          <input type="range" id="chatSpeedRange" min="0.50" max="1.10" step="0.02" value="0.72" />
+          <span class="speed-val" id="chatSpeedVal">0.72x</span>
+        </div>
+        <button type="button" class="icon-btn" id="autoSpeakBtn" title="הקראה אוטומטית של תשובות">
+          🔊
+        </button>
+      </div>
+
+      <div class="chat-feed" id="chatFeed"></div>
+
+      <div class="suggestions-panel" id="suggestionsPanel">
+        <div class="suggestions-header">
+          <span>💡 2 רעיונות פשוטים לתשובה (קח את הזמן ובחר אחד):</span>
+          <button type="button" class="pill-action" id="closeSuggestionsBtn">סגור</button>
+        </div>
+        <div id="suggestionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="composer">
+        <div class="helper-row">
+          <button type="button" class="stuck-btn" id="stuckBtn">💡 נתקעתי? תן 2 רעיונות</button>
+          <span class="status-note" id="recStatus">מוכן כשתרצה לדבר</span>
+        </div>
+
+        <div class="input-wrap">
+          <textarea id="userInput" rows="1" placeholder="Speak or type in English... take your time"></textarea>
+          <button type="button" class="send-btn" id="sendBtn">שלח</button>
+        </div>
+
+        <button type="button" class="mic-btn" id="micBtn">
+          <span id="micIcon">🎙</span>
+          <span class="btn-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span id="micLabel">לחץ לדבר (לא חותך אותך)</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Quick Microphone Permission & Test Modal -->
+  <div class="modal-backdrop" id="micModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎙 הרשאה ובדיקת מיקרופון</h2>
+        <button type="button" class="icon-btn" id="closeMicModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mic-diag-card">
+          <div class="mic-state-row">
+            <span style="font-weight:700;">סטטוס מיקרופון נוכחי</span>
+            <span class="state-badge" id="micStateBadge">טרם נבדק</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" id="micEnvNote"></div>
+          <div class="eq-meter" id="eqMeter" aria-label="מד עוצמת שמע">
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);text-align:center;" id="micTestHint">
+            לחץ על הכפתור כדי להקפיץ את בקשת האישור של הדפדפן ולראות שהמיקרופון קולט קול.
+          </div>
+          <button type="button" class="primary-btn" id="runMicTestBtn" style="width:100%;padding:12px;">
+            אשר ובדוק מיקרופון עכשיו
+          </button>
+        </div>
+
+        <div class="privacy-box">
+          <strong>חשוב לדעת:</strong> מטעמי אבטחה, אתר אינטרנט לא יכול לפתוח אוטומטית את מסך "הגדרות האייפון". אם לחצת בעבר על "אל תאפשר" — פעל לפי ההוראות הקצרות למטה.
+        </div>
+
+        <div class="guide-tabs">
+          <button type="button" class="guide-tab active" id="tabSafari">אייפון (Safari / מסך הבית)</button>
+          <button type="button" class="guide-tab" id="tabChrome">Chrome (אנדרואיד / מחשב)</button>
+        </div>
+
+        <div class="guide-panel" id="panelSafari">
+          <strong>פתיחת המיקרופון ב-iPhone Safari:</strong>
+          <ol>
+            <li>בשורת הכתובת של <strong>Safari</strong>, לחץ על <strong>סמל תפריט העמוד / האותיות (AA או כפתור ההגדרות בצד השורת כתובת)</strong>.</li>
+            <li>בחר <strong>הגדרות אתר (Website Settings)</strong>.</li>
+            <li>לחץ על <strong>מיקרופון (Microphone)</strong> ושנה ל-<strong>אפשר (Allow)</strong>.</li>
+            <li>אם האפליקציה חסומה גם אחרי זה (או מותקנת כקיצור דרך על מסך הבית): פתח <strong>הגדרות האייפון (Settings)</strong> ← <strong>Safari</strong> (לעיתים תחת Apps) ← <strong>Microphone</strong> ← <strong>Allow</strong>, ולאחר מכן פתח את האתר מחדש.</li>
+          </ol>
+        </div>
+
+        <div class="guide-panel hidden" id="panelChrome">
+          <strong>פתיחת המיקרופון ב-Chrome:</strong>
+          <ol>
+            <li>לחץ על <strong>סמל ההגדרות / המנעול</strong> מצד שמאל של שורת הכתובת למעלה.</li>
+            <li>בחר <strong>הרשאות (Permissions)</strong> או <strong>הגדרות אתר (Site settings)</strong>.</li>
+            <li>לחץ על <strong>מיקרופון (Microphone)</strong> ושנה ל-<strong>אפשר (Allow)</strong>.</li>
+            <li>רענן את הדף וחזור לכאן ללחוץ על <strong>אשר ובדוק מיקרופון עכשיו</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="primary-btn" id="doneMicModalBtn">סגור וחזור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ הגדרות וקול</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="privacy-box">
+          <strong>פרטיות ואבטחה:</strong> מפתח ה-API נשמר אך ורק בזיכרון המקומי של הדפדפן במכשיר שלך (<code>localStorage</code>) ואינו נמצא בתוך הקובץ שמועלה ל-GitHub.
+        </div>
+
+        <button type="button" class="secondary-btn" id="settingsToMicBtn" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>🎙 בדיקה והגדרת הרשאת מיקרופון בדפדפן</span>
+          <span style="color:var(--cyan);">פתח ←</span>
+        </button>
+
+        <div class="field">
+          <label for="apiKeyInput">מפתח Gemini API (אופציונלי — לשיחה חופשית חכמה)</label>
+          <div class="row-inline">
+            <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+            <button type="button" class="secondary-btn" id="toggleKeyVisBtn">הצג</button>
+          </div>
+          <small>בלי מפתח, האפליקציה ממשיכה לעבוד במצב תרגול אופליין עם תסריטים מובנים.</small>
+        </div>
+
+        <div class="field">
+          <label for="proxyUrlInput">כתובת Proxy / Cloudflare Worker (אופציונלי, למתקדמים)</label>
+          <input type="url" id="proxyUrlInput" placeholder="https://your-worker.workers.dev" />
+          <small>אם תקים בעתיד מתווך, הזן כאן את הכתובת. במצב רגיל השאר ריק.</small>
+        </div>
+
+        <div class="field">
+          <label for="modelInput">מודל Gemini</label>
+          <div class="row-inline">
+            <input type="text" id="modelInput" value="gemini-2.5-flash" />
+            <button type="button" class="secondary-btn" id="fetchModelsBtn">בדוק וטען</button>
+          </div>
+          <select id="modelSelect" class="hidden" style="margin-top:6px;"></select>
+          <small id="modelStatus">ברירת מחדל: gemini-2.5-flash. לחץ "בדוק וטען" כדי לאמת שהמפתח תקין ולראות מודלים זמינים.</small>
+        </div>
+
+        <div class="field">
+          <label for="voiceSelect">קול הקראה (אנגלית)</label>
+          <div class="row-inline">
+            <select id="voiceSelect"></select>
+            <button type="button" class="secondary-btn" id="testVoiceBtn">בדוק</button>
+          </div>
+          <small>באייפון כדאי לבחור קול Enhanced / Natural באנגלית אם מופיע ברשימה.</small>
+        </div>
+
+        <div class="toggle-line">
+          <span>הקרא תשובות של המורה אוטומטית</span>
+          <input type="checkbox" id="autoSpeakCheck" checked style="width:18px;height:18px;accent-color:#22d3ee;" />
+        </div>
+
+        <div class="toggle-line">
+          <span>שלח רק בלחיצה על "שלח" (לזמן מחשבה)</span>
+          <span style="color:var(--success);font-size:12px;">פעיל תמיד</span>
+        </div>
+
+        <button type="button" class="secondary-btn" id="clearKeyBtn" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-bg);">
+          מחק מפתח מהמכשיר
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-btn" id="cancelSettingsBtn">ביטול</button>
+        <button type="button" class="primary-btn" id="saveSettingsBtn">שמור הגדרות</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📋 סיכום השיחה</h2>
+        <button type="button" class="icon-btn" id="closeSummaryBtn">✕</button>
+      </div>
+      <div class="modal-body" id="summaryBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-btn" id="continueChatBtn">המשך לדבר</button>
+        <button type="button" class="primary-btn" id="newTopicFromSummaryBtn">נושא חדש</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         CONSTANTS & STATE
+         ======================== */
+      const STORAGE_KEY = 'hamore_app_settings_v1';
+
+      const DEFAULT_SETTINGS = {
+        apiKey: '',
+        proxyUrl: '',
+        model: 'gemini-2.5-flash',
+        rate: 0.72,
+        voiceURI: '',
+        autoSpeak: true
+      };
+
+      const TOPICS = [
+        {
+          id: 'casual',
+          emoji: '☕',
+          en: 'Casual Chat',
+          title: 'שיחה יומיומית קלילה',
+          desc: 'מה עבר עליך היום, שגרה, תחביבים, משפחה וחברים.'
+        },
+        {
+          id: 'hotel',
+          emoji: '🏨',
+          en: 'Hotel & Travel',
+          title: 'צ׳ק-אין במלון וטיולים',
+          desc: 'סימולציה מעשית בקבלה של מלון, מסעדה, שדה תעופה או שירות.'
+        },
+        {
+          id: 'markets',
+          emoji: '📈',
+          en: 'Stock Market',
+          title: 'שוק ההון והשקעות',
+          desc: 'מניות, דוחות כספיים, ניהול סיכונים, חדשות וכלכלה.'
+        },
+        {
+          id: 'business',
+          emoji: '💼',
+          en: 'Business & Work',
+          title: 'עסקים ועבודה',
+          desc: 'פגישות, אסטרטגיה, קבלת החלטות, משא ומתן ורעיונות.'
+        }
+      ];
+
+      const OFFLINE_SCRIPTS = {
+        casual: [
+          {
+            en: "Hi! It is nice to talk with you today. How is your day going so far?",
+            he: "היי! כיף לדבר איתך היום. איך עובר היום שלך עד עכשיו?",
+            suggestions: [
+              { en: "My day is going well, thanks. It is calm so far.", he: "היום שלי עובר טוב, תודה. רגוע עד עכשיו." },
+              { en: "I am a bit busy today, but I feel good.", he: "אני קצת עסוק היום, אבל מרגיש טוב." }
+            ],
+            vocab: [{ en: "so far", he: "עד עכשיו" }, { en: "calm", he: "רגוע" }]
+          },
+          {
+            en: "That sounds good. What did you do this morning?",
+            he: "נשמע טוב. מה עשית הבוקר?",
+            suggestions: [
+              { en: "I grabbed a coffee and spent some time at home.", he: "שתיתי קפה וביליתי קצת זמן בבית." },
+              { en: "I went to the gym and then started my day.", he: "הלכתי לחדר כושר ואז התחלתי את היום." }
+            ],
+            vocab: [{ en: "grab a coffee", he: "לקחת/לשתות קפה" }, { en: "spend time", he: "לבלות זמן" }]
+          },
+          {
+            en: "Nice! Do you have any plans for later today?",
+            he: "יפה! יש לך תוכניות להמשך היום?",
+            suggestions: [
+              { en: "Yes, I want to spend time with my family and relax.", he: "כן, אני רוצה להיות עם המשפחה ולהירגע." },
+              { en: "I plan to read a book and go to sleep early.", he: "אני מתכנן לקרוא ספר וללכת לישון מוקדם." }
+            ],
+            vocab: [{ en: "later today", he: "בהמשך היום" }, { en: "relax", he: "להירגע" }]
+          },
+          {
+            en: "I like that. Are you reading or watching anything good lately?",
+            he: "אני אוהב את זה. אתה קורא או רואה משהו טוב לאחרונה?",
+            suggestions: [
+              { en: "I am reading a book about business and investing.", he: "אני קורא ספר על עסקים והשקעות." },
+              { en: "I do not have much time, so I watch short videos.", he: "אין לי הרבה זמן, אז אני רואה סרטונים קצרים." }
+            ],
+            vocab: [{ en: "lately", he: "לאחרונה" }]
+          },
+          {
+            en: "Sounds great. If you had a free weekend anywhere, where would you go?",
+            he: "נשמע מעולה. אם היה לך סופ״ש חופשי בכל מקום, לאן היית הולך?",
+            suggestions: [
+              { en: "I would love to go to the mountains to ski or relax.", he: "הייתי שמח לנסוע להרים לגלוש או לנוח." },
+              { en: "I would fly to a quiet city with great food.", he: "הייתי טס לעיר שקטה עם אוכל מעולה." }
+            ],
+            vocab: [{ en: "free weekend", he: "סוף שבוע פנוי" }]
+          },
+          {
+            en: "Great choice! Tell me one small thing that made you smile this week.",
+            he: "בחירה מעולה! ספר לי על דבר אחד קטן שגרם לך לחייך השבוע.",
+            suggestions: [
+              { en: "Laughing together with my family made me smile.", he: "לצחוק יחד עם המשפחה גרם לי לחייך." },
+              { en: "Finishing a good workout gave me great energy.", he: "לסיים אימון טוב נתן לי אנרגיה מעולה." }
+            ],
+            vocab: [{ en: "made me smile", he: "גרם לי לחייך" }]
+          }
+        ],
+        hotel: [
+          {
+            en: "Good afternoon, welcome to our hotel. How can I help you today?",
+            he: "צהריים טובים, ברוכים הבאים למלון שלנו. במה אוכל לעזור היום?",
+            suggestions: [
+              { en: "Hi, I would like to check in. I have a reservation.", he: "היי, אני רוצה לעשות צ׳ק-אין. יש לי הזמנה." },
+              { en: "Hello, we just arrived. Is our room ready?", he: "שלום, הרגע הגענו. האם החדר שלנו מוכן?" }
+            ],
+            vocab: [{ en: "check in", he: "להירשם במלון" }, { en: "reservation", he: "הזמנה" }]
+          },
+          {
+            en: "Of course. Could I see your passport and your last name, please?",
+            he: "כמובן. אפשר לראות את הדרכון ואת שם המשפחה שלך בבקשה?",
+            suggestions: [
+              { en: "Sure, here is my passport. Thank you.", he: "בטח, הנה הדרכון שלי. תודה." },
+              { en: "Yes, one moment please. Here you go.", he: "כן, רגע אחד בבקשה. בבקשה (קח)." }
+            ],
+            vocab: [{ en: "Here you go", he: "בבקשה (כשמוסרים משהו)" }]
+          },
+          {
+            en: "Thank you, I found your booking for a double room. Do you have any questions about the hotel?",
+            he: "תודה, מצאתי את ההזמנה לחדר זוגי. יש לך שאלות על המלון?",
+            suggestions: [
+              { en: "Yes, what time is breakfast served in the morning?", he: "כן, באיזו שעה מוגשת ארוחת הבוקר?" },
+              { en: "Does the hotel have a heated pool and parking?", he: "האם יש במלון בריכה מחוממת וחניה?" }
+            ],
+            vocab: [{ en: "booking", he: "הזמנה" }, { en: "served", he: "מוגש" }]
+          },
+          {
+            en: "Breakfast is from seven to ten, and the pool is open until nine. Would you like help with your luggage?",
+            he: "ארוחת בוקר מ-7 עד 10, והבריכה פתוחה עד 9. תרצה עזרה עם המזוודות?",
+            suggestions: [
+              { en: "No, thank you. We can take them ourselves.", he: "לא, תודה. ניקח אותן בעצמנו." },
+              { en: "Yes, please. That would be very helpful.", he: "כן בבקשה. זה ממש יעזור." }
+            ],
+            vocab: [{ en: "luggage", he: "כבודה / מזוודות" }]
+          },
+          {
+            en: "Wonderful. Would you like a recommendation for a nice place to eat tonight?",
+            he: "נהדר. תרצה המלצה למקום נחמד לאכול בו הערב?",
+            suggestions: [
+              { en: "We would love a good local restaurant nearby.", he: "נשמח למסעדה מקומית טובה קרובה לכאן." },
+              { en: "Something casual with pizza or pasta sounds great.", he: "משהו קליל עם פיצה או פסטה נשמע מעולה." }
+            ],
+            vocab: [{ en: "nearby", he: "בקרבת מקום" }, { en: "recommend", he: "להמליץ" }]
+          },
+          {
+            en: "I will mark a great spot on the map for you. Here are your key cards. Have a lovely stay!",
+            he: "אסמן לך מקום מעולה על המפה. הנה כרטיסי החדר שלך. שתהיה שהייה נעימה!",
+            suggestions: [
+              { en: "Thank you so much. We are excited to be here.", he: "תודה רבה. אנחנו מתרגשים להיות כאן." },
+              { en: "Thanks! Have a great afternoon.", he: "תודה! שיהיה המשך יום נעים." }
+            ],
+            vocab: [{ en: "key cards", he: "כרטיסי מפתח לחדר" }, { en: "lovely stay", he: "שהייה נעימה" }]
+          }
+        ],
+        markets: [
+          {
+            en: "Welcome back! Let us talk about the market. What is catching your eye right now?",
+            he: "ברוך הבא! בוא נדבר על השוק. מה תופס את העין שלך עכשיו?",
+            suggestions: [
+              { en: "I am watching big tech companies and AI stocks.", he: "אני עוקב אחרי חברות טכנולוגיה גדולות ומניות AI." },
+              { en: "I prefer broad index funds for the long term.", he: "אני מעדיף קרנות מדד רחבות לטווח ארוך." }
+            ],
+            vocab: [{ en: "catching your eye", he: "תופס לך את העין" }, { en: "long term", he: "טווח ארוך" }]
+          },
+          {
+            en: "Interesting focus. When you look at a company, what is the first number you check?",
+            he: "מיקוד מעניין. כשאתה בודק חברה, מה המספר הראשון שאתה מסתכל עליו?",
+            suggestions: [
+              { en: "I usually check revenue growth and profit margins.", he: "אני בדרך כלל בודק צמיחה בהכנסות ושולי רווח." },
+              { en: "I look at the valuation and how much debt they have.", he: "אני מסתכל על השווי וכמה חוב יש להם." }
+            ],
+            vocab: [{ en: "revenue growth", he: "צמיחה בהכנסות" }, { en: "profit margins", he: "שולי רווח" }]
+          },
+          {
+            en: "That is a disciplined approach. How do you handle risk when the market drops?",
+            he: "זו גישה ממושמעת. איך אתה מנהל סיכונים כשהשוק יורד?",
+            suggestions: [
+              { en: "I stay calm and keep a clear plan before buying.", he: "אני נשאר רגוע ושומר על תוכנית ברורה לפני קנייה." },
+              { en: "I limit my position size so one loss will not hurt much.", he: "אני מגביל את גודל הפוזיציה כדי שהפסד אחד לא יכאב מדי." }
+            ],
+            vocab: [{ en: "handle risk", he: "לנהל / להתמודד עם סיכון" }, { en: "position size", he: "גודל פוזיציה" }]
+          },
+          {
+            en: "Very smart. Do you think supply chain bottlenecks are still a big risk for tech firms?",
+            he: "חכם מאוד. אתה חושב שצווארי בקבוק בשרשרת האספקה עדיין סיכון גדול לחברות טכנולוגיה?",
+            suggestions: [
+              { en: "Yes, demand is high and production takes time.", he: "כן, הביקוש גבוה והייצור לוקח זמן." },
+              { en: "Less than before, but it still matters for chips.", he: "פחות מבעבר, אבל זה עדיין משמעותי לשבבים." }
+            ],
+            vocab: [{ en: "bottlenecks", he: "צווארי בקבוק" }, { en: "demand", he: "ביקוש" }]
+          },
+          {
+            en: "Good point. What is one trading or investing rule you always try to follow?",
+            he: "נקודה טובה. מה כלל אחד במסחר או בהשקעות שאתה תמיד מנסה לשמור עליו?",
+            suggestions: [
+              { en: "I try not to trade based on emotions.", he: "אני מנסה לא לסחור מתוך רגשות." },
+              { en: "I only invest in businesses that I understand.", he: "אני משקיע רק בעסקים שאני מבין." }
+            ],
+            vocab: [{ en: "based on emotions", he: "מתוך רגשות" }]
+          }
+        ],
+        business: [
+          {
+            en: "Hey! Glad to chat about business. What kind of business topic interests you most today?",
+            he: "היי! שמח לדבר על עסקים. איזה נושא עסקי הכי מעניין אותך היום?",
+            suggestions: [
+              { en: "I want to talk about building a side project or app.", he: "אני רוצה לדבר על בניית פרויקט צד או אפליקציה." },
+              { en: "Let us talk about customer service and sales.", he: "בוא נדבר על שירות לקוחות ומכירות." }
+            ],
+            vocab: [{ en: "side project", he: "פרויקט צד" }]
+          },
+          {
+            en: "That is a strong area. What makes customers stay loyal to a business?",
+            he: "זה תחום חזק. מה גורם ללקוחות להישאר נאמנים לעסק?",
+            suggestions: [
+              { en: "Good communication and real trust make people stay.", he: "תקשורת טובה ואמון אמיתי גורמים לאנשים להישאר." },
+              { en: "Consistent quality and saving them time.", he: "איכות עקבית ולחסוך להם זמן." }
+            ],
+            vocab: [{ en: "loyal", he: "נאמן" }, { en: "consistent quality", he: "איכות עקבית" }]
+          },
+          {
+            en: "True. In a meeting, how do you politely disagree with a partner's idea?",
+            he: "נכון. בפגישה, איך אתה חולק בנימוס על רעיון של שותף?",
+            suggestions: [
+              { en: "I see your point, but I look at it differently.", he: "אני מבין את הנקודה שלך, אבל מסתכל על זה אחרת." },
+              { en: "That is an interesting idea. Can we test a smaller version first?", he: "זה רעיון מעניין. אפשר לבדוק קודם גרסה קטנה יותר?" }
+            ],
+            vocab: [{ en: "I see your point", he: "אני מבין את הנקודה שלך" }]
+          },
+          {
+            en: "Very natural phrasing! If you had to hire one person first, what skill would you look for?",
+            he: "ניסוח טבעי מאוד! אם היית צריך לגייס אדם אחד ראשון, איזו יכולת היית מחפש?",
+            suggestions: [
+              { en: "Someone honest who learns fast and solves problems.", he: "מישהו ישר שלומד מהר ופותר בעיות." },
+              { en: "A person who is great with people and sales.", he: "אדם שמצוין עם אנשים ומכירות." }
+            ],
+            vocab: [{ en: "hire", he: "לגייס לעבודה" }, { en: "solves problems", he: "פותר בעיות" }]
+          }
+        ]
+      };
+
+      const COMMON_OFFLINE_FIXES = [
+        {
+          re: /\bi am agree\b/i,
+          better: (t) => t.replace(/\bi am agree\b/gi, 'I agree'),
+          noteHe: 'באנגלית "מסכים" הוא פועל, לכן אומרים I agree ולא I am agree.'
+        },
+        {
+          re: /\bi have (\d+) years\b/i,
+          better: (t) => t.replace(/\bi have (\d+) years(\s+old)?\b/gi, 'I am $1 years old'),
+          noteHe: 'גיל אומרים עם am (I am ... years old), לא עם have.'
+        },
+        {
+          re: /\bdidn['’]?t went\b/i,
+          better: (t) => t.replace(/\bdidn['’]?t went\b/gi, "didn't go"),
+          noteHe: 'אחרי didn\'t הפועל חוזר לצורת הבסיס (go במקום went).'
+        },
+        {
+          re: /\bmore slow\b/i,
+          better: (t) => t.replace(/\bmore slow\b/gi, 'slower'),
+          noteHe: 'ניסוח טבעי יותר: slower או more slowly.'
+        },
+        {
+          re: /\bsuggest me to\b/i,
+          better: (t) => t.replace(/\bsuggest me to\b/gi, 'suggest I'),
+          noteHe: 'במקום suggest me to אומרים suggest I (למשל: What do you suggest I say?).'
+        },
+        {
+          re: /\bmake a sport\b/i,
+          better: (t) => t.replace(/\bmake a sport\b/gi, 'work out / play sports'),
+          noteHe: 'במקום make a sport עדיף לומר work out או play sports.'
+        },
+        {
+          re: /\bafter the school\b/i,
+          better: (t) => t.replace(/\bafter the school\b/gi, 'from daycare / after school'),
+          noteHe: 'לאיסוף מהגן אומרים from daycare, ולבית ספר אומרים after school (בלי the).'
+        },
+        {
+          re: /\bvery fun\b/i,
+          better: (t) => t.replace(/\bvery fun\b/gi, 'a lot of fun / really fun'),
+          noteHe: 'טבעי יותר לומר really fun או a lot of fun.'
+        }
+      ];
+
+      let settings = loadSettings();
+      let state = {
+        activeTopic: null,
+        customTopicText: '',
+        messages: [],
+        apiHistory: [],
+        offlineIndex: 0,
+        listenMode: false,
+        isLoading: false,
+        lastSuggestions: [],
+        lastError: '',
+        sessionCorrections: [],
+        sessionVocab: []
+      };
+
+      // Speech recognition state (no auto-cut!)
+      let recognition = null;
+      let isUserRecording = false;
+      let recBaseText = '';
+      let recFinalText = '';
+      let availableVoices = [];
+
+      // Mic Diagnostic state
+      let micPermState = 'unknown'; // 'granted' | 'denied' | 'prompt' | 'unknown'
+      let testStream = null;
+      let testAudioCtx = null;
+      let testRafId = null;
+      let testStopTimer = null;
+
+      /* ========================
+         DOM REFS
+         ======================== */
+      const el = {
+        modePill: document.getElementById('modePill'),
+        modePillText: document.getElementById('modePillText'),
+        micSetupBtn: document.getElementById('micSetupBtn'),
+        headerMicDot: document.getElementById('headerMicDot'),
+        homeMicQuickBtn: document.getElementById('homeMicQuickBtn'),
+        homeMicSub: document.getElementById('homeMicSub'),
+        backTopicsBtn: document.getElementById('backTopicsBtn'),
+        listenToggleBtn: document.getElementById('listenToggleBtn'),
+        summaryBtn: document.getElementById('summaryBtn'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        bannerSettingsBtn: document.getElementById('bannerSettingsBtn'),
+        connectBanner: document.getElementById('connectBanner'),
+
+        homeView: document.getElementById('homeView'),
+        chatView: document.getElementById('chatView'),
+        topicsGrid: document.getElementById('topicsGrid'),
+        customTopicInput: document.getElementById('customTopicInput'),
+        startCustomBtn: document.getElementById('startCustomBtn'),
+
+        homeSpeedRange: document.getElementById('homeSpeedRange'),
+        homeSpeedVal: document.getElementById('homeSpeedVal'),
+        chatSpeedRange: document.getElementById('chatSpeedRange'),
+        chatSpeedVal: document.getElementById('chatSpeedVal'),
+        autoSpeakBtn: document.getElementById('autoSpeakBtn'),
+
+        chatFeed: document.getElementById('chatFeed'),
+        suggestionsPanel: document.getElementById('suggestionsPanel'),
+        suggestionsList: document.getElementById('suggestionsList'),
+        closeSuggestionsBtn: document.getElementById('closeSuggestionsBtn'),
+        stuckBtn: document.getElementById('stuckBtn'),
+        recStatus: document.getElementById('recStatus'),
+        userInput: document.getElementById('userInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        micBtn: document.getElementById('micBtn'),
+        micIcon: document.getElementById('micIcon'),
+        micLabel: document.getElementById('micLabel'),
+
+        micModal: document.getElementById('micModal'),
+        closeMicModalBtn: document.getElementById('closeMicModalBtn'),
+        doneMicModalBtn: document.getElementById('doneMicModalBtn'),
+        micStateBadge: document.getElementById('micStateBadge'),
+        micEnvNote: document.getElementById('micEnvNote'),
+        eqMeter: document.getElementById('eqMeter'),
+        micTestHint: document.getElementById('micTestHint'),
+        runMicTestBtn: document.getElementById('runMicTestBtn'),
+        tabSafari: document.getElementById('tabSafari'),
+        tabChrome: document.getElementById('tabChrome'),
+        panelSafari: document.getElementById('panelSafari'),
+        panelChrome: document.getElementById('panelChrome'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        settingsToMicBtn: document.getElementById('settingsToMicBtn'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        toggleKeyVisBtn: document.getElementById('toggleKeyVisBtn'),
+        proxyUrlInput: document.getElementById('proxyUrlInput'),
+        modelInput: document.getElementById('modelInput'),
+        fetchModelsBtn: document.getElementById('fetchModelsBtn'),
+        modelSelect: document.getElementById('modelSelect'),
+        modelStatus: document.getElementById('modelStatus'),
+        voiceSelect: document.getElementById('voiceSelect'),
+        testVoiceBtn: document.getElementById('testVoiceBtn'),
+        autoSpeakCheck: document.getElementById('autoSpeakCheck'),
+        clearKeyBtn: document.getElementById('clearKeyBtn'),
+
+        summaryModal: document.getElementById('summaryModal'),
+        closeSummaryBtn: document.getElementById('closeSummaryBtn'),
+        summaryBody: document.getElementById('summaryBody'),
+        continueChatBtn: document.getElementById('continueChatBtn'),
+        newTopicFromSummaryBtn: document.getElementById('newTopicFromSummaryBtn'),
+
+        toast: document.getElementById('toast')
+      };
+
+      /* ========================
+         STORAGE & HELPERS
+         ======================== */
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveSettingsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch (e) {
+          showToast('לא ניתן לשמור בהגדרות הדפדפן.');
+        }
+      }
+
+      function isOnlineAI() {
+        return Boolean((settings.apiKey && settings.apiKey.trim()) || (settings.proxyUrl && settings.proxyUrl.trim()));
+      }
+
+      function hasHebrew(text) {
+        return /[\u0590-\u05FF]/.test(text);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+      }
+
+      function speedLabel(rate) {
+        const r = Number(rate);
+        if (r <= 0.60) return r.toFixed(2) + 'x · איטי מאוד';
+        if (r <= 0.78) return r.toFixed(2) + 'x · איטי וברור';
+        if (r <= 0.94) return r.toFixed(2) + 'x · בינוני';
+        return r.toFixed(2) + 'x · טבעי';
+      }
+
+      function updateSpeedUI(val) {
+        settings.rate = Number(val);
+        el.homeSpeedRange.value = settings.rate;
+        el.chatSpeedRange.value = settings.rate;
+        el.homeSpeedVal.textContent = speedLabel(settings.rate);
+        el.chatSpeedVal.textContent = settings.rate.toFixed(2) + 'x';
+        saveSettingsToStorage();
+      }
+
+      function updateConnectionUI() {
+        const online = isOnlineAI();
+        el.modePill.classList.toggle('online', online);
+        el.modePillText.textContent = online ? 'Gemini מחובר' : 'מצב אופליין';
+        el.connectBanner.classList.toggle('hidden', online);
+        el.autoSpeakBtn.textContent = settings.autoSpeak ? '🔊' : '🔇';
+        el.autoSpeakBtn.classList.toggle('active', settings.autoSpeak);
+      }
+
+      /* ========================
+         MICROPHONE PERMISSION & DIAGNOSTIC
+         ======================== */
+      function setMicStatusUI(status) {
+        micPermState = status;
+        el.headerMicDot.classList.remove('granted', 'denied');
+        el.micStateBadge.classList.remove('granted', 'denied');
+        el.homeMicSub.classList.remove('granted', 'denied');
+
+        if (status === 'granted') {
+          el.headerMicDot.classList.add('granted');
+          el.micStateBadge.classList.add('granted');
+          el.micStateBadge.textContent = 'מאושר ומוכן ✓';
+          el.homeMicSub.classList.add('granted');
+          el.homeMicSub.textContent = 'המיקרופון מאושר ומוכן לשיחה';
+        } else if (status === 'denied') {
+          el.headerMicDot.classList.add('denied');
+          el.micStateBadge.classList.add('denied');
+          el.micStateBadge.textContent = 'חסום בדפדפן ✕';
+          el.homeMicSub.classList.add('denied');
+          el.homeMicSub.textContent = 'נדרש אישור מיקרופון בהגדרות הדפדפן';
+        } else if (status === 'prompt') {
+          el.micStateBadge.textContent = 'ממתין לאישור';
+          el.homeMicSub.textContent = 'לחץ לאישור ובדיקה מהירה לפני השיחה';
+        } else {
+          el.micStateBadge.textContent = 'לחץ לבדיקה';
+          el.homeMicSub.textContent = 'לחץ לבדיקה או אישור מהיר לפני השיחה';
+        }
+      }
+
+      async function checkMicPermissionSilent() {
+        try {
+          if (navigator.permissions && navigator.permissions.query) {
+            const res = await navigator.permissions.query({ name: 'microphone' });
+            setMicStatusUI(res.state);
+            res.onchange = () => setMicStatusUI(res.state);
+            return;
+          }
+        } catch (e) {
+          // Safari versions without microphone permissions query support
+        }
+        setMicStatusUI('unknown');
+      }
+
+      function detectEnvironmentNote() {
+        const isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isChromeAndroid = /Android/i.test(navigator.userAgent) && /Chrome/i.test(navigator.userAgent);
+
+        if (isChromeAndroid) {
+          switchGuideTab('chrome');
+        } else {
+          switchGuideTab('safari');
+        }
+
+        const notes = [];
+        if (!window.isSecureContext) {
+          notes.push('⚠ שים לב: גישה למיקרופון דורשת חיבור מאובטח (HTTPS).');
+        } else if (isStandalone && isIOS) {
+          notes.push('מזוהה כאפליקציית מסך הבית באייפון (PWA) — ההרשאות נשמרות דרך הגדרות Safari.');
+        } else if (isIOS) {
+          notes.push('מזוהה דפדפן באייפון — מומלץ לאשר דרך תפריט העמוד ב-Safari.');
+        } else {
+          notes.push('האתר פועל בחיבור מאובטח (HTTPS) ומוכן לבקשת אישור מיקרופון.');
+        }
+        el.micEnvNote.textContent = notes.join(' ');
+      }
+
+      function switchGuideTab(which) {
+        const isSafari = which === 'safari';
+        el.tabSafari.classList.toggle('active', isSafari);
+        el.tabChrome.classList.toggle('active', !isSafari);
+        el.panelSafari.classList.toggle('hidden', !isSafari);
+        el.panelChrome.classList.toggle('hidden', isSafari);
+      }
+
+      function stopMicTest() {
+        if (testStopTimer) {
+          clearTimeout(testStopTimer);
+          testStopTimer = null;
+        }
+        if (testRafId) {
+          cancelAnimationFrame(testRafId);
+          testRafId = null;
+        }
+        if (testStream) {
+          try { testStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+          testStream = null;
+        }
+        if (testAudioCtx) {
+          try { testAudioCtx.close(); } catch (e) {}
+          testAudioCtx = null;
+        }
+        el.eqMeter.querySelectorAll('.eq-bar').forEach((bar) => {
+          bar.style.height = '6px';
+        });
+        el.runMicTestBtn.disabled = false;
+        el.runMicTestBtn.textContent = 'אשר ובדוק מיקרופון עכשיו';
+      }
+
+      async function runMicPermissionTest() {
+        stopRecognitionIfNeeded();
+        stopMicTest();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.micTestHint.textContent = 'הדפדפן הנוכחי אינו מאפשר בדיקת מיקרופון ישירה. ודא שאתה פותח ב-Safari או Chrome.';
+          return;
+        }
+
+        el.runMicTestBtn.disabled = true;
+        el.runMicTestBtn.textContent = 'מבקש אישור...';
+        el.micTestHint.textContent = 'אשר את החלונית שתקפוץ בדפדפן (Allow / אפשר)...';
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          testStream = stream;
+          setMicStatusUI('granted');
+          el.micTestHint.textContent = '✅ מצוין! דבר עכשיו ("Hello") ובדוק שהקווים זזים (הבדיקה תיעצר אוטומטית).';
+          el.runMicTestBtn.textContent = 'בודק קליטת שמע...';
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            testAudioCtx = ctx;
+            if (ctx.state === 'suspended') {
+              await ctx.resume().catch(() => {});
+            }
+            const source = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 64;
+            source.connect(analyser);
+
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            const bars = Array.from(el.eqMeter.querySelectorAll('.eq-bar'));
+
+            const tick = () => {
+              if (!testStream) return;
+              analyser.getByteFrequencyData(data);
+              bars.forEach((bar, i) => {
+                const val = data[i * 2 + 1] || data[i] || 0;
+                const h = Math.max(6, Math.min(30, 6 + (val / 255) * 26));
+                bar.style.height = h + 'px';
+              });
+              testRafId = requestAnimationFrame(tick);
+            };
+            tick();
+          }
+
+          testStopTimer = setTimeout(() => {
+            stopMicTest();
+            el.micTestHint.textContent = '✅ המיקרופון מאושר ומוכן לשימוש! אפשר לסגור ולחזור לדבר.';
+          }, 6000);
+        } catch (err) {
+          stopMicTest();
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            setMicStatusUI('denied');
+            el.micTestHint.textContent = '❌ הגישה למיקרופון נחסמה בדפדפן. עקוב אחרי ההוראות למטה כדי לאפשר אותה.';
+          } else {
+            el.micTestHint.textContent = 'לא הצלחנו לגשת למיקרופון כרגע (' + (err && err.name ? err.name : 'שגיאה') + '). נסה לבדוק לפי המדריך למטה.';
+          }
+        }
+      }
+
+      function openMicModal() {
+        stopRecognitionIfNeeded();
+        detectEnvironmentNote();
+        checkMicPermissionSilent();
+        el.micModal.classList.add('open');
+      }
+
+      function closeMicModal() {
+        stopMicTest();
+        el.micModal.classList.remove('open');
+      }
+
+      /* ========================
+         SPEECH SYNTHESIS (TTS)
+         ======================== */
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const englishVoices = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+        englishVoices.sort((a, b) => {
+          const score = (v) => {
+            const n = (v.name || '').toLowerCase();
+            let s = 0;
+            if (n.includes('enhanced') || n.includes('premium') || n.includes('natural')) s += 50;
+            if (n.includes('samantha') || n.includes('aaron') || n.includes('nicky') || n.includes('ava') || n.includes('daniel')) s += 25;
+            if (n.includes('google us') || n.includes('google uk')) s += 20;
+            if (/^en[-_]US$/i.test(v.lang)) s += 10;
+            if (v.localService) s += 5;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+        availableVoices = englishVoices.length ? englishVoices : voices;
+
+        el.voiceSelect.innerHTML = '';
+        if (!availableVoices.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'קול ברירת מחדל של המכשיר';
+          el.voiceSelect.appendChild(opt);
+          return;
+        }
+        availableVoices.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          el.voiceSelect.appendChild(opt);
+        });
+        if (settings.voiceURI && availableVoices.some((v) => v.voiceURI === settings.voiceURI)) {
+          el.voiceSelect.value = settings.voiceURI;
+        } else if (availableVoices[0]) {
+          el.voiceSelect.value = availableVoices[0].voiceURI;
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function unlockAudio() {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          const u = new SpeechSynthesisUtterance('');
+          u.volume = 0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function speakText(text, overrideRate) {
+        if (!text || !('speechSynthesis' in window)) {
+          showToast('הקראה קולית לא נתמכת בדפדפן הזה.');
+          return;
+        }
+        stopRecognitionIfNeeded();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+
+        setTimeout(() => {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = overrideRate != null ? Number(overrideRate) : Number(settings.rate);
+          utter.pitch = 1.0;
+
+          const chosen = availableVoices.find((v) => v.voiceURI === (settings.voiceURI || el.voiceSelect.value));
+          if (chosen) {
+            utter.voice = chosen;
+            utter.lang = chosen.lang;
+          } else if (availableVoices[0]) {
+            utter.voice = availableVoices[0];
+          }
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            showToast('לחץ שוב להשמעת האודיו.');
+          }
+        }, 60);
+      }
+
+      /* ========================
+         SPEECH RECOGNITION (STT) - Push-to-Talk WITHOUT rushing
+         ======================== */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function stopRecognitionIfNeeded() {
+        if (isUserRecording) {
+          stopRecording();
+        }
+      }
+
+      function startRecording() {
+        if (!SpeechRec) {
+          showToast('זיהוי דיבור לא זמין בדפדפן זה. מומלץ לפתוח ב-Safari או Chrome.');
+          openMicModal();
+          return;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+
+        isUserRecording = true;
+        recBaseText = el.userInput.value.trim();
+        recFinalText = '';
+
+        el.micBtn.classList.add('recording');
+        el.micIcon.textContent = '⏹';
+        el.micLabel.textContent = 'סיימתי לדבר (קח את הזמן)';
+        el.recStatus.textContent = '● מקשיב באנגלית...';
+        el.recStatus.classList.add('recording');
+
+        createAndStartRecognizer();
+      }
+
+      function createAndStartRecognizer() {
+        if (!isUserRecording) return;
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'en-US';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+
+          let sessionFinal = '';
+
+          recognition.onstart = () => {
+            setMicStatusUI('granted');
+          };
+
+          recognition.onresult = (event) => {
+            let interim = '';
+            sessionFinal = '';
+            for (let i = 0; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                sessionFinal += transcript + ' ';
+              } else {
+                interim += transcript;
+              }
+            }
+            const combined = [recBaseText, recFinalText, sessionFinal, interim]
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .join(' ');
+            el.userInput.value = combined;
+            autoResizeTextarea();
+          };
+
+          recognition.onerror = (event) => {
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              setMicStatusUI('denied');
+              stopRecording();
+              showToast('המיקרופון חסום — פותח מדריך אישור מהיר.');
+              setTimeout(openMicModal, 250);
+            }
+            // Ignore 'no-speech' or 'aborted' so pausing to think never stops recording!
+          };
+
+          recognition.onend = () => {
+            if (sessionFinal.trim()) {
+              recFinalText = [recFinalText, sessionFinal].map((s) => s.trim()).filter(Boolean).join(' ');
+            }
+            if (isUserRecording) {
+              setTimeout(() => {
+                if (isUserRecording) createAndStartRecognizer();
+              }, 150);
+            }
+          };
+
+          recognition.start();
+        } catch (e) {
+          stopRecording();
+          showToast('לא ניתן להפעיל את המיקרופון כרגע.');
+        }
+      }
+
+      function stopRecording() {
+        isUserRecording = false;
+        if (recognition) {
+          try {
+            recognition.onend = null;
+            recognition.stop();
+          } catch (e) {}
+          recognition = null;
+        }
+        el.micBtn.classList.remove('recording');
+        el.micIcon.textContent = '🎙';
+        el.micLabel.textContent = 'לחץ לדבר (לא חותך אותך)';
+        el.recStatus.classList.remove('recording');
+        el.recStatus.textContent = el.userInput.value.trim()
+          ? 'מוכן — בדוק ולחץ "שלח"'
+          : 'מוכן כשתרצה לדבר';
+      }
+
+      function autoResizeTextarea() {
+        el.userInput.style.height = 'auto';
+        el.userInput.style.height = Math.min(el.userInput.scrollHeight, 110) + 'px';
+      }
+
+      /* ========================
+         GEMINI API CLIENT
+         ======================== */
+      function buildEndpoint(pathSuffix) {
+        const proxy = (settings.proxyUrl || '').trim().replace(/\/+$/, '');
+        if (proxy) {
+          return proxy + pathSuffix;
+        }
+        const key = encodeURIComponent((settings.apiKey || '').trim());
+        const sep = pathSuffix.includes('?') ? '&' : '?';
+        return `https://generativelanguage.googleapis.com${pathSuffix}${sep}key=${key}`;
+      }
+
+      function cleanModelName(name) {
+        return String(name || 'gemini-2.5-flash').trim().replace(/^models\//, '');
+      }
+
+      function systemPromptForTopic(topicTitle) {
+        return `You are "המורה", a warm, patient, voice-first English conversation coach for a native Hebrew speaker who understands most English well, but hesitates and gets stuck when speaking.
+
+Current conversation topic: ${topicTitle}.
+
+Follow these rules strictly:
+1. Keep every reply to 1-2 VERY SHORT, calm, simple spoken English sentences (suitable for slow reading aloud). No markdown, no bullet lists, no emojis inside "reply".
+2. End "reply" with EXACTLY ONE simple open question. Never ask two questions in the same turn.
+3. Give thinking space and never rush. Keep the tone encouraging and relaxed.
+4. Corrections:
+   - For minor preposition/article slips, silently model better phrasing in "reply" and set "correction": null.
+   - Only when a mistake changes meaning, repeats, or sounds noticeably unnatural, populate "correction": { "better": "<natural corrected sentence>", "noteHe": "<1 short calm Hebrew sentence explaining why>" }.
+5. Hebrew bridge: If the user writes Hebrew or asks how to say a word in Hebrew, explain it briefly in "correction.noteHe" and smoothly continue in simple English in "reply".
+6. ALWAYS include "suggestions": exactly 2 short, simple, ready-to-say English answer options (with short Hebrew translations) relevant to your question, in case the user gets stuck.
+7. Include "vocab": 1 to 2 useful everyday words/phrases from your reply with Hebrew translations.
+
+Return ONLY valid JSON matching this exact structure:
+{
+  "reply": "Short spoken English reply ending with one question.",
+  "replyHe": "Natural Hebrew translation of reply.",
+  "correction": null,
+  "suggestions": [
+    { "en": "Short simple answer 1.", "he": "תרגום קצר 1" },
+    { "en": "Short simple answer 2.", "he": "תרגום קצר 2" }
+  ],
+  "vocab": [
+    { "en": "word or phrase", "he": "פירוש בעברית" }
+  ]
+}`;
+      }
+
+      function extractJsonObject(rawText) {
+        const cleaned = String(rawText || '')
+          .trim()
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/\s*```$/, '')
+          .trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (e) {
+          const match = cleaned.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw e;
+        }
+      }
+
+      async function callGeminiTurn(userText, isOpening) {
+        const model = cleanModelName(settings.model);
+        const contents = [];
+
+        if (isOpening) {
+          contents.push({
+            role: 'user',
+            parts: [{ text: `Start the conversation gently about: ${state.customTopicText || state.activeTopic.title}. Introduce the topic briefly and ask one easy opening question.` }]
+          });
+        } else {
+          state.apiHistory.forEach((h) => {
+            contents.push({ role: h.role, parts: [{ text: h.text }] });
+          });
+          contents.push({ role: 'user', parts: [{ text: userText }] });
+        }
+
+        const body = {
+          system_instruction: { parts: [{ text: systemPromptForTopic(state.customTopicText || state.activeTopic.title) }] },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: 'application/json'
+          }
+        };
+
+        const url = buildEndpoint(`/v1beta/models/${model}:generateContent`);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          let msg = `שגיאה מ-Gemini (${res.status}).`;
+          if (res.status === 400 || res.status === 403) msg += ' בדוק שמפתח ה-API תקין בהגדרות.';
+          if (res.status === 404) msg += ' שם המודל לא נמצא — פתח הגדרות ולחץ "בדוק וטען".';
+          if (res.status === 429) msg += ' הגעת למגבלת הקריאות הזמנית, נסה עוד רגע.';
+          throw new Error(msg + (errText.includes('API_KEY_INVALID') ? ' (API Key לא תקף)' : ''));
+        }
+
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('לא התקבלה תשובה מהמודל.');
+
+        let parsed;
+        try {
+          parsed = extractJsonObject(text);
+        } catch (e) {
+          parsed = {
+            reply: text.trim().slice(0, 260),
+            replyHe: '',
+            correction: null,
+            suggestions: [
+              { en: "Could you please repeat that slowly?", he: "אפשר לחזור על זה לאט?" },
+              { en: "Yes, I agree with that.", he: "כן, אני מסכים עם זה." }
+            ],
+            vocab: []
+          };
+        }
+
+        if (isOpening) {
+          state.apiHistory = [
+            { role: 'user', text: 'Start conversation.' },
+            { role: 'model', text: parsed.reply || '' }
+          ];
+        } else {
+          state.apiHistory.push({ role: 'user', text: userText });
+          state.apiHistory.push({ role: 'model', text: parsed.reply || '' });
+        }
+        return parsed;
+      }
+
+      async function callGeminiSummary() {
+        const model = cleanModelName(settings.model);
+        const transcript = state.messages
+          .map((m) => `${m.role === 'user' ? 'Student' : 'Coach'}: ${m.en}`)
+          .join('\n');
+
+        const prompt = `Review this English speaking session with a Hebrew-speaking learner and return ONLY valid JSON in Hebrew with English examples:
+{
+  "upgrades": [
+    { "before": "original learner sentence", "after": "natural English upgrade", "noteHe": "short calm Hebrew explanation" }
+  ],
+  "vocab": [
+    { "en": "useful word or phrase", "he": "פירוש בעברית" }
+  ],
+  "focusTipHe": "One short, encouraging focus tip for the next speaking session."
+}
+Include 2-3 upgrades (or encouraging natural alternatives if few mistakes) and 3-5 useful vocab items.
+
+Transcript:
+${transcript}`;
+
+        const res = await fetch(buildEndpoint(`/v1beta/models/${model}:generateContent`), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.4, responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('Summary API failed');
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return extractJsonObject(text);
+      }
+
+      async function fetchAvailableModels() {
+        const key = el.apiKeyInput.value.trim();
+        const proxy = el.proxyUrlInput.value.trim().replace(/\/+$/, '');
+        if (!key && !proxy) {
+          el.modelStatus.textContent = 'הזן קודם מפתח API (או כתובת Proxy).';
+          return;
+        }
+        el.fetchModelsBtn.disabled = true;
+        el.fetchModelsBtn.textContent = 'בודק...';
+        el.modelStatus.textContent = 'מתחבר ל-Google AI כדי לבדוק את המפתח...';
+
+        try {
+          const url = proxy
+            ? `${proxy}/v1beta/models`
+            : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const models = (data.models || [])
+            .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name))
+            .map((m) => m.name.replace(/^models\//, ''));
+
+          if (!models.length) {
+            el.modelStatus.textContent = 'המפתח תקין, אבל לא נמצאו מודלי Gemini זמינים.';
+            return;
+          }
+          models.sort((a, b) => {
+            const rank = (s) => (/flash/i.test(s) ? 0 : 1) + (/preview|exp/i.test(s) ? 0.5 : 0);
+            return rank(a) - rank(b);
+          });
+
+          el.modelSelect.innerHTML = '';
+          models.forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            el.modelSelect.appendChild(opt);
+          });
+          el.modelSelect.classList.remove('hidden');
+
+          const preferred = models.includes(el.modelInput.value.trim()) ? el.modelInput.value.trim() : models[0];
+          el.modelSelect.value = preferred;
+          el.modelInput.value = preferred;
+          el.modelStatus.textContent = `✅ המפתח תקין! נמצאו ${models.length} מודלים זמינים.`;
+        } catch (e) {
+          el.modelStatus.textContent = `❌ לא הצלחנו להתחבר (${e.message}). בדוק שהמפתח הועתק במלואו.`;
+        } finally {
+          el.fetchModelsBtn.disabled = false;
+          el.fetchModelsBtn.textContent = 'בדוק וטען';
+        }
+      }
+
+      /* ========================
+         OFFLINE LOGIC
+         ======================== */
+      function checkOfflineCorrection(text) {
+        for (const fix of COMMON_OFFLINE_FIXES) {
+          if (fix.re.test(text)) {
+            return {
+              original: text,
+              better: fix.better(text),
+              noteHe: fix.noteHe
+            };
+          }
+        }
+        return null;
+      }
+
+      function trackVocab(list) {
+        if (!Array.isArray(list)) return;
+        list.forEach((item) => {
+          if (item && item.en && !state.sessionVocab.some((v) => v.en.toLowerCase() === item.en.toLowerCase())) {
+            state.sessionVocab.push(item);
+          }
+        });
+      }
+
+      function nextOfflineTurn() {
+        const scriptKey = OFFLINE_SCRIPTS[state.activeTopic.id] ? state.activeTopic.id : 'casual';
+        const list = OFFLINE_SCRIPTS[scriptKey];
+        if (state.offlineIndex < list.length) {
+          const item = list[state.offlineIndex++];
+          return {
+            reply: item.en,
+            replyHe: item.he,
+            suggestions: item.suggestions,
+            vocab: item.vocab || []
+          };
+        }
+        return {
+          reply: "We covered this practice script! You can press Summary above, or ask me to keep going on a new topic.",
+          replyHe: "סיימנו את תסריט התרגול הזה! אפשר ללחוץ למעלה על סיכום, או לבחור נושא חדש.",
+          suggestions: [
+            { en: "Let us do another topic, please.", he: "בוא נעשה נושא אחר בבקשה." },
+            { en: "Thank you, I learned a lot today.", he: "תודה, למדתי הרבה היום." }
+          ],
+          vocab: [{ en: "covered", he: "עברנו על / כיסינו" }]
+        };
+      }
+
+      /* ========================
+         UI RENDERING
+         ======================== */
+      function renderTopics() {
+        el.topicsGrid.innerHTML = '';
+        TOPICS.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'topic-card';
+          btn.innerHTML = `
+            <div class="topic-top">
+              <div class="topic-emoji">${t.emoji}</div>
+              <span class="topic-en">${escapeHtml(t.en)}</span>
+            </div>
+            <div class="topic-title">${escapeHtml(t.title)}</div>
+            <div class="topic-desc">${escapeHtml(t.desc)}</div>
+          `;
+          btn.addEventListener('click', () => startSession(t, ''));
+          el.topicsGrid.appendChild(btn);
+        });
+      }
+
+      function switchToChatView() {
+        el.homeView.classList.remove('active');
+        el.chatView.classList.add('active');
+        el.backTopicsBtn.classList.remove('hidden');
+        el.listenToggleBtn.classList.remove('hidden');
+        el.summaryBtn.classList.remove('hidden');
+      }
+
+      function switchToHomeView() {
+        stopRecognitionIfNeeded();
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        el.chatView.classList.remove('active');
+        el.homeView.classList.add('active');
+        el.backTopicsBtn.classList.add('hidden');
+        el.listenToggleBtn.classList.add('hidden');
+        el.summaryBtn.classList.add('hidden');
+        el.suggestionsPanel.classList.remove('open');
+      }
+
+      function renderChat() {
+        el.chatFeed.innerHTML = '';
+        const topicBadge = document.createElement('div');
+        topicBadge.className = 'topic-indicator';
+        topicBadge.textContent = `${state.activeTopic.emoji || '💬'} ${state.customTopicText || state.activeTopic.title}`;
+        el.chatFeed.appendChild(topicBadge);
+
+        state.messages.forEach((msg) => {
+          const group = document.createElement('div');
+          group.className = `msg-group ${msg.role}`;
+
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          meta.textContent = msg.role === 'ai' ? 'Coach · המורה' : 'אתה';
+          group.appendChild(meta);
+
+          const bubble = document.createElement('div');
+          bubble.className = `bubble ${msg.role}`;
+          if (msg.role === 'user' && hasHebrew(msg.en) && !/[a-zA-Z]/.test(msg.en)) {
+            bubble.classList.add('rtl-text');
+          }
+
+          if (msg.role === 'ai') {
+            if (state.listenMode && !msg.revealed) {
+              bubble.classList.add('listening-mask');
+              bubble.innerHTML = `
+                <div class="en-text">${escapeHtml(msg.en)}</div>
+                <div class="mask-overlay">🎧 מצב שמיעה · לחץ לחשיפת הטקסט</div>
+              `;
+              bubble.addEventListener('click', () => {
+                msg.revealed = true;
+                renderChat();
+              });
+            } else {
+              bubble.textContent = msg.en;
+            }
+          } else {
+            bubble.textContent = msg.en;
+          }
+          group.appendChild(bubble);
+
+          if (msg.role === 'ai') {
+            const actions = document.createElement('div');
+            actions.className = 'msg-actions';
+
+            const replayBtn = document.createElement('button');
+            replayBtn.type = 'button';
+            replayBtn.className = 'pill-action';
+            replayBtn.textContent = '🔊 השמע שוב';
+            replayBtn.addEventListener('click', () => speakText(msg.en));
+            actions.appendChild(replayBtn);
+
+            const slowBtn = document.createElement('button');
+            slowBtn.type = 'button';
+            slowBtn.className = 'pill-action';
+            slowBtn.textContent = '🐢 איטי יותר';
+            slowBtn.addEventListener('click', () => speakText(msg.en, Math.max(0.48, settings.rate - 0.16)));
+            actions.appendChild(slowBtn);
+
+            if (msg.he) {
+              const trBtn = document.createElement('button');
+              trBtn.type = 'button';
+              trBtn.className = 'pill-action';
+              trBtn.textContent = msg.showHe ? 'הסתר תרגום' : 'תרגם';
+              trBtn.addEventListener('click', () => {
+                msg.showHe = !msg.showHe;
+                renderChat();
+              });
+              actions.appendChild(trBtn);
+            }
+            group.appendChild(actions);
+
+            if (msg.showHe && msg.he) {
+              const trBox = document.createElement('div');
+              trBox.className = 'translation-box';
+              trBox.textContent = msg.he;
+              group.appendChild(trBox);
+            }
+          }
+
+          if (msg.role === 'user' && msg.correction && msg.correction.better) {
+            const corr = document.createElement('div');
+            corr.className = 'correction-card';
+            corr.innerHTML = `
+              <div class="correction-head">
+                <span>✨ שדרוג ניסוח</span>
+              </div>
+              <div class="correction-en">${escapeHtml(msg.correction.better)}</div>
+              <div>${escapeHtml(msg.correction.noteHe || '')}</div>
+            `;
+            const hearBtn = document.createElement('button');
+            hearBtn.type = 'button';
+            hearBtn.className = 'pill-action';
+            hearBtn.textContent = '🔊 שמע ניסוח נכון';
+            hearBtn.addEventListener('click', () => speakText(msg.correction.better));
+            corr.querySelector('.correction-head').appendChild(hearBtn);
+            group.appendChild(corr);
+          }
+
+          el.chatFeed.appendChild(group);
+        });
+
+        if (state.isLoading) {
+          const typing = document.createElement('div');
+          typing.className = 'typing-indicator';
+          typing.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+          el.chatFeed.appendChild(typing);
+        }
+
+        if (state.lastError) {
+          const errDiv = document.createElement('div');
+          errDiv.className = 'error-banner';
+          errDiv.textContent = state.lastError;
+          el.chatFeed.appendChild(errDiv);
+        }
+
+        el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+      }
+
+      function renderSuggestions() {
+        el.suggestionsList.innerHTML = '';
+        const list = state.lastSuggestions && state.lastSuggestions.length
+          ? state.lastSuggestions
+          : [
+              { en: "Can you please repeat that slower?", he: "אפשר לחזור על זה לאט יותר?" },
+              { en: "Let me think for a second.", he: "תן לי לחשוב שנייה." }
+            ];
+
+        list.slice(0, 2).forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'suggestion-item';
+          card.innerHTML = `
+            <div class="suggestion-en">${escapeHtml(s.en)}</div>
+            ${s.he ? `<div class="suggestion-he">${escapeHtml(s.he)}</div>` : ''}
+            <div class="suggestion-btns"></div>
+          `;
+          const btns = card.querySelector('.suggestion-btns');
+
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'pill-action';
+          listenBtn.textContent = '🔊 האזן';
+          listenBtn.addEventListener('click', () => speakText(s.en));
+          btns.appendChild(listenBtn);
+
+          const useBtn = document.createElement('button');
+          useBtn.type = 'button';
+          useBtn.className = 'pill-action';
+          useBtn.style.background = 'rgba(34, 211, 238, 0.14)';
+          useBtn.style.color = '#22d3ee';
+          useBtn.style.borderColor = 'rgba(34, 211, 238, 0.35)';
+          useBtn.textContent = 'הכנס לתיבה';
+          useBtn.addEventListener('click', () => {
+            el.userInput.value = s.en;
+            autoResizeTextarea();
+            el.suggestionsPanel.classList.remove('open');
+            el.userInput.focus();
+            showToast('אפשר לקרוא את זה בקול ואז ללחוץ "שלח".');
+          });
+          btns.appendChild(useBtn);
+
+          el.suggestionsList.appendChild(card);
+        });
+      }
+
+      /* ========================
+         CONVERSATION FLOW
+         ======================== */
+      async function startSession(topic, customText) {
+        unlockAudio();
+        state = {
+          activeTopic: topic,
+          customTopicText: customText || '',
+          messages: [],
+          apiHistory: [],
+          offlineIndex: 0,
+          listenMode: state.listenMode,
+          isLoading: false,
+          lastSuggestions: [],
+          lastError: '',
+          sessionCorrections: [],
+          sessionVocab: []
+        };
+        el.userInput.value = '';
+        autoResizeTextarea();
+        el.suggestionsPanel.classList.remove('open');
+        switchToChatView();
+
+        if (isOnlineAI()) {
+          state.isLoading = true;
+          renderChat();
+          try {
+            const resp = await callGeminiTurn('', true);
+            pushAiMessage(resp);
+          } catch (err) {
+            state.lastError = err.message + ' — עובר בינתיים לתרגול אופליין.';
+            const fallback = nextOfflineTurn();
+            pushAiMessage(fallback);
+          } finally {
+            state.isLoading = false;
+            renderChat();
+          }
+        } else {
+          const opening = nextOfflineTurn();
+          pushAiMessage(opening);
+          if (customText) {
+            state.lastError = 'במצב אופליין זמינים התסריטים המוכנים. חבר מפתח Gemini בהגדרות (⚙️) כדי לשוחח בחופשיות על "' + customText + '".';
+          }
+          renderChat();
+        }
+      }
+
+      function pushAiMessage(resp) {
+        const msg = {
+          id: Date.now() + Math.random(),
+          role: 'ai',
+          en: resp.reply || "Let's continue. How do you feel about that?",
+          he: resp.replyHe || '',
+          showHe: false,
+          revealed: false
+        };
+        state.messages.push(msg);
+        state.lastSuggestions = Array.isArray(resp.suggestions) ? resp.suggestions : [];
+        trackVocab(resp.vocab);
+        renderSuggestions();
+        if (settings.autoSpeak) {
+          speakText(msg.en);
+        }
+      }
+
+      async function handleSend() {
+        stopRecognitionIfNeeded();
+        const text = el.userInput.value.trim();
+        if (!text || state.isLoading) return;
+
+        el.userInput.value = '';
+        autoResizeTextarea();
+        el.suggestionsPanel.classList.remove('open');
+        el.recStatus.textContent = 'מוכן כשתרצה לדבר';
+        state.lastError = '';
+
+        const userMsg = {
+          id: Date.now(),
+          role: 'user',
+          en: text,
+          correction: null
+        };
+        state.messages.push(userMsg);
+        state.isLoading = true;
+        renderChat();
+
+        if (isOnlineAI()) {
+          try {
+            const resp = await callGeminiTurn(text, false);
+            if (resp.correction && resp.correction.better) {
+              userMsg.correction = {
+                original: text,
+                better: resp.correction.better,
+                noteHe: resp.correction.noteHe || ''
+              };
+              state.sessionCorrections.push(userMsg.correction);
+            }
+            pushAiMessage(resp);
+          } catch (err) {
+            state.lastError = err.message;
+            const localFix = checkOfflineCorrection(text);
+            if (localFix) {
+              userMsg.correction = localFix;
+              state.sessionCorrections.push(localFix);
+            }
+            pushAiMessage(nextOfflineTurn());
+          } finally {
+            state.isLoading = false;
+            renderChat();
+          }
+        } else {
+          setTimeout(() => {
+            const localFix = checkOfflineCorrection(text);
+            if (localFix) {
+              userMsg.correction = localFix;
+              state.sessionCorrections.push(localFix);
+            }
+            if (hasHebrew(text) && !/[a-zA-Z]/.test(text)) {
+              pushAiMessage({
+                reply: "Good try! In offline mode I cannot translate free Hebrew. Try saying it with simple English words, or connect Gemini in Settings.",
+                replyHe: "ניסיון טוב! במצב אופליין אינני יכול לתרגם עברית חופשית. נסה לומר זאת במילים פשוטות באנגלית, או חבר את Gemini בהגדרות.",
+                suggestions: state.lastSuggestions,
+                vocab: []
+              });
+            } else {
+              pushAiMessage(nextOfflineTurn());
+            }
+            state.isLoading = false;
+            renderChat();
+          }, 350);
+        }
+      }
+
+      /* ========================
+         SUMMARY MODAL
+         ======================== */
+      async function openSummary() {
+        stopRecognitionIfNeeded();
+        el.summaryModal.classList.add('open');
+        const userTurns = state.messages.filter((m) => m.role === 'user').length;
+        if (userTurns === 0) {
+          el.summaryBody.innerHTML = `<div class="summary-section">עוד לא ענית על שאלה בשיחה הזו. נסה לשלוח לפחות משפט אחד כדי לקבל סיכום מותאם אישית!</div>`;
+          return;
+        }
+
+        if (isOnlineAI()) {
+          el.summaryBody.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);">מכין עבורך סיכום מסודר של השיחה...</div>`;
+          try {
+            const sum = await callGeminiSummary();
+            renderSummaryContent(sum, userTurns);
+            return;
+          } catch (e) {}
+        }
+
+        const localSum = {
+          upgrades: state.sessionCorrections.map((c) => ({
+            before: c.original,
+            after: c.better,
+            noteHe: c.noteHe
+          })),
+          vocab: state.sessionVocab.slice(0, 5),
+          focusTipHe: 'נסה להשתמש בפעם הבאה ברעיון משלך במשפט קצר אחד של 5–8 מילים — בלי לחפש את המילה המושלמת לפני שמתחילים לדבר.'
+        };
+        renderSummaryContent(localSum, userTurns);
+      }
+
+      function renderSummaryContent(sum, userTurns) {
+        let html = `
+          <div style="font-size:13px;color:var(--text-secondary);">
+            כל הכבוד! ענית על <strong style="color:var(--cyan);">${userTurns}</strong> תורות בשיחה הזו בקצב שלך.
+          </div>
+        `;
+
+        html += `<div class="summary-section"><h3>1. שדרוגי דקדוק וניסוח</h3>`;
+        if (sum.upgrades && sum.upgrades.length) {
+          sum.upgrades.forEach((u, idx) => {
+            html += `
+              <div class="summary-item">
+                ${u.before ? `<div style="font-size:12px;color:var(--muted);direction:ltr;text-align:left;">לפני: ${escapeHtml(u.before)}</div>` : ''}
+                <div class="summary-en">
+                  <span>${escapeHtml(u.after || '')}</span>
+                  <button type="button" class="pill-action" data-speak-idx="${idx}">🔊</button>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(u.noteHe || '')}</div>
+              </div>
+            `;
+          });
+        } else {
+          html += `<div style="font-size:13px;color:var(--text-secondary);">לא זוהו טעויות משמעותיות בתור הזה — המשך לשמור על משפטים קצרים וברורים! (עם חיבור Gemini תקבל ניתוח מותאם לכל משפט.)</div>`;
+        }
+        html += `</div>`;
+
+        html += `<div class="summary-section"><h3>2. מילים וביטויים שימושיים</h3>`;
+        if (sum.vocab && sum.vocab.length) {
+          sum.vocab.forEach((v, idx) => {
+            html += `
+              <div class="summary-item">
+                <div class="summary-en">
+                  <span>${escapeHtml(v.en)}</span>
+                  <button type="button" class="pill-action" data-vocab-idx="${idx}">🔊</button>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(v.he)}</div>
+              </div>
+            `;
+          });
+        } else {
+          html += `<div style="font-size:13px;color:var(--text-secondary);">במהלך שיחות נוספות ייאספו כאן מילים וביטויים חדשים.</div>`;
+        }
+        html += `</div>`;
+
+        html += `
+          <div class="summary-section" style="background:rgba(34,211,238,0.09);border-color:rgba(34,211,238,0.28);">
+            <h3>3. טיפ מיקוד לשיחה הבאה</h3>
+            <div style="font-size:13px;color:#cffafe;">${escapeHtml(sum.focusTipHe || '')}</div>
+          </div>
+        `;
+
+        el.summaryBody.innerHTML = html;
+
+        el.summaryBody.querySelectorAll('[data-speak-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const u = sum.upgrades[Number(btn.dataset.speakIdx)];
+            if (u && u.after) speakText(u.after);
+          });
+        });
+        el.summaryBody.querySelectorAll('[data-vocab-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const v = sum.vocab[Number(btn.dataset.vocabIdx)];
+            if (v && v.en) speakText(v.en);
+          });
+        });
+      }
+
+      /* ========================
+         SETTINGS MODAL
+         ======================== */
+      function openSettings() {
+        populateVoices();
+        el.apiKeyInput.value = settings.apiKey || '';
+        el.proxyUrlInput.value = settings.proxyUrl || '';
+        el.modelInput.value = settings.model || 'gemini-2.5-flash';
+        el.autoSpeakCheck.checked = Boolean(settings.autoSpeak);
+        el.modelSelect.classList.add('hidden');
+        el.settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        el.settingsModal.classList.remove('open');
+      }
+
+      /* ========================
+         EVENT LISTENERS
+         ======================== */
+      el.homeSpeedRange.addEventListener('input', (e) => updateSpeedUI(e.target.value));
+      el.chatSpeedRange.addEventListener('input', (e) => updateSpeedUI(e.target.value));
+
+      el.autoSpeakBtn.addEventListener('click', () => {
+        settings.autoSpeak = !settings.autoSpeak;
+        saveSettingsToStorage();
+        updateConnectionUI();
+        showToast(settings.autoSpeak ? 'הקראה אוטומטית הופעלה' : 'הקראה אוטומטית כובתה');
+      });
+
+      el.listenToggleBtn.addEventListener('click', () => {
+        state.listenMode = !state.listenMode;
+        el.listenToggleBtn.classList.toggle('active', state.listenMode);
+        showToast(state.listenMode ? 'מצב שמיעה פעיל: טקסט מוסתר' : 'מצב שמיעה כובה: טקסט גלוי');
+        renderChat();
+      });
+
+      el.backTopicsBtn.addEventListener('click', switchToHomeView);
+      el.modePill.addEventListener('click', openSettings);
+      el.settingsBtn.addEventListener('click', openSettings);
+      el.bannerSettingsBtn.addEventListener('click', openSettings);
+      el.closeSettingsBtn.addEventListener('click', closeSettings);
+      el.cancelSettingsBtn.addEventListener('click', closeSettings);
+
+      // Mic quick-access buttons & modal
+      el.micSetupBtn.addEventListener('click', openMicModal);
+      el.homeMicQuickBtn.addEventListener('click', openMicModal);
+      el.settingsToMicBtn.addEventListener('click', () => {
+        closeSettings();
+        openMicModal();
+      });
+      el.closeMicModalBtn.addEventListener('click', closeMicModal);
+      el.doneMicModalBtn.addEventListener('click', closeMicModal);
+      el.runMicTestBtn.addEventListener('click', runMicPermissionTest);
+      el.tabSafari.addEventListener('click', () => switchGuideTab('safari'));
+      el.tabChrome.addEventListener('click', () => switchGuideTab('chrome'));
+
+      el.toggleKeyVisBtn.addEventListener('click', () => {
+        const isPw = el.apiKeyInput.type === 'password';
+        el.apiKeyInput.type = isPw ? 'text' : 'password';
+        el.toggleKeyVisBtn.textContent = isPw ? 'הסתר' : 'הצג';
+      });
+
+      el.fetchModelsBtn.addEventListener('click', fetchAvailableModels);
+      el.modelSelect.addEventListener('change', () => {
+        el.modelInput.value = el.modelSelect.value;
+      });
+
+      el.testVoiceBtn.addEventListener('click', () => {
+        settings.voiceURI = el.voiceSelect.value;
+        speakText("Hello! Take your time. I will speak slowly and clearly.");
+      });
+
+      el.clearKeyBtn.addEventListener('click', () => {
+        el.apiKeyInput.value = '';
+        el.proxyUrlInput.value = '';
+        settings.apiKey = '';
+        settings.proxyUrl = '';
+        saveSettingsToStorage();
+        updateConnectionUI();
+        showToast('המפתח נמחק מהמכשיר.');
+      });
+
+      el.saveSettingsBtn.addEventListener('click', () => {
+        settings.apiKey = el.apiKeyInput.value.trim();
+        settings.proxyUrl = el.proxyUrlInput.value.trim();
+        settings.model = cleanModelName(el.modelInput.value || 'gemini-2.5-flash');
+        settings.voiceURI = el.voiceSelect.value;
+        settings.autoSpeak = el.autoSpeakCheck.checked;
+        saveSettingsToStorage();
+        updateConnectionUI();
+        closeSettings();
+        showToast(isOnlineAI() ? 'נשמר! Gemini מחובר בהצלחה.' : 'ההגדרות נשמרו.');
+      });
+
+      el.startCustomBtn.addEventListener('click', () => {
+        const custom = el.customTopicInput.value.trim();
+        if (!custom) {
+          showToast('כתוב נושא קצר כדי להתחיל.');
+          el.customTopicInput.focus();
+          return;
+        }
+        startSession({ id: 'custom', emoji: '🎯', en: 'Custom', title: custom }, custom);
+      });
+
+      el.customTopicInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') el.startCustomBtn.click();
+      });
+
+      el.stuckBtn.addEventListener('click', () => {
+        renderSuggestions();
+        el.suggestionsPanel.classList.toggle('open');
+      });
+
+      el.closeSuggestionsBtn.addEventListener('click', () => {
+        el.suggestionsPanel.classList.remove('open');
+      });
+
+      el.micBtn.addEventListener('click', () => {
+        if (isUserRecording) {
+          stopRecording();
+        } else {
+          startRecording();
+        }
+      });
+
+      el.sendBtn.addEventListener('click', handleSend);
+
+      el.userInput.addEventListener('input', autoResizeTextarea);
+      el.userInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      el.summaryBtn.addEventListener('click', openSummary);
+      el.closeSummaryBtn.addEventListener('click', () => el.summaryModal.classList.remove('open'));
+      el.continueChatBtn.addEventListener('click', () => el.summaryModal.classList.remove('open'));
+      el.newTopicFromSummaryBtn.addEventListener('click', () => {
+        el.summaryModal.classList.remove('open');
+        switchToHomeView();
+      });
+
+      // Close modals on backdrop tap
+      el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettings(); });
+      el.summaryModal.addEventListener('click', (e) => { if (e.target === el.summaryModal) el.summaryModal.classList.remove('open'); });
+      el.micModal.addEventListener('click', (e) => { if (e.target === el.micModal) closeMicModal(); });
+
+      /* ========================
+         INIT
+         ======================== */
+      updateSpeedUI(settings.rate);
+      updateConnectionUI();
+      renderTopics();
+      checkMicPermissionSilent();
+    })();
+  </script>
+</body>
+</html>
