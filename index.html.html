@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="המורה" />
+  <title>המורה — מאמן שיחה קולית באנגלית</title>
+
+  <!-- Google Fonts: Heebo (Hebrew) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            he: ['Heebo', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .font-en {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Subtle frosted glass bars */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Custom range slider for playback speed */
+    input[type="range"].speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #e2e8f0;
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].speed-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Safe area padding for iPhone Home Indicator / Notch */
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    /* Listening mode blur */
+    .blurred-text {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    /* Soundwave speaking animation */
+    @keyframes soundWave {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background-color: #4f46e5;
+      animation: soundWave 0.75s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+
+    /* Pulsing recording ring */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Smooth message appearance */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+    /* Custom thin scrollbar */
+    .chat-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-100 text-slate-900">
+
+  <!-- App Container (mobile full-width, centered frame on desktop) -->
+  <div id="app" class="w-full max-w-lg min-h-screen flex flex-col bg-slate-50 shadow-none sm:shadow-xl sm:border-x sm:border-slate-200/80 relative">
+
+    <!-- ===================== SCREEN 1: WELCOME / TOPIC PICKER ===================== -->
+    <section id="welcome-screen" class="flex-1 flex flex-col px-5 safe-top safe-bottom overflow-y-auto">
+      <!-- Top Row -->
+      <header class="flex items-center justify-between pt-3 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+            <!-- Mic + Spark icon -->
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">המורה</h1>
+            <p class="text-sm text-slate-500">מאמן שיחה קולית באנגלית בקצב שלך</p>
+          </div>
+        </div>
+        <button id="open-settings-welcome" type="button" aria-label="הגדרות" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Mode badge -->
+      <div class="mb-4 flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl px-4 py-2.5">
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-700">
+          <span id="welcome-mode-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="welcome-mode-label">מצב AI חי פעיל</span>
+        </div>
+        <span class="text-[11px] text-slate-400">ללא קטיעות • Push-to-Talk</span>
+      </div>
+
+      <!-- Starting Speed Selector -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 mb-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm font-semibold text-slate-800">קצב הדיבור בהתחלה</span>
+          <span id="welcome-speed-badge" dir="ltr" class="text-xs font-en font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">0.75x</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-speed="0.65" class="speed-preset-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition active:scale-95">
+            איטי מאוד
+            <span dir="ltr" class="block font-en text-[11px] font-medium opacity-75 mt-0.5">0.65x</span>
+          </button>
+          <button type="button" data-speed="0.75" class="speed-preset-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition active:scale-95">
+            איטי וברור
+            <span dir="ltr" class="block font-en text-[11px] font-medium opacity-75 mt-0.5">0.75x</span>
+          </button>
+          <button type="button" data-speed="0.95" class="speed-preset-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition active:scale-95">
+            טבעי
+            <span dir="ltr" class="block font-en text-[11px] font-medium opacity-75 mt-0.5">0.95x</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Picker Grid -->
+      <h2 class="text-sm font-bold text-slate-700 mb-3">על מה תרצה לדבר היום?</h2>
+      <div class="grid grid-cols-2 gap-3 mb-5" id="topic-grid">
+        <!-- Populated cleanly via JS -->
+      </div>
+
+      <!-- Custom Topic Input -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3 mb-6">
+        <label for="custom-topic-input" class="block text-xs font-semibold text-slate-500 mb-2">או כתוב נושא משלך...</label>
+        <div class="flex gap-2">
+          <input id="custom-topic-input" type="text" placeholder="למשל: שיחה על טיול ליפן" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          <button id="start-custom-topic-btn" type="button" class="shrink-0 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+            התחל שיחה
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SCREEN 2: ACTIVE CONVERSATION ===================== -->
+    <section id="chat-screen" class="hidden flex-1 flex flex-col h-screen max-h-screen overflow-hidden">
+      <!-- Top Glass Header -->
+      <header class="glass-bar border-b border-slate-200/80 px-3 safe-top pb-2.5 z-20 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="back-to-home-btn" type="button" aria-label="חזרה למסך הראשי" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <h2 id="active-topic-title" class="text-sm font-bold text-slate-900 truncate">שיחה יומיומית</h2>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <span id="active-mode-indicator" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="active-mode-text">AI חי</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="toggle-listen-mode-btn" type="button" aria-label="מצב שמיעה" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold flex items-center gap-1 hover:bg-slate-50 active:scale-95 transition">
+              <svg id="listen-eye-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span id="listen-mode-label">הסתר טקסט</span>
+            </button>
+            <button id="open-settings-chat" type="button" aria-label="הגדרות" class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            <button id="end-session-btn" type="button" class="h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold active:scale-95 transition">
+              סיים וסיכום
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Speed Slider Bar + Auto Speak -->
+        <div class="flex items-center justify-between gap-3 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-1.5">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-[11px] font-semibold text-slate-600 shrink-0">קצב:</span>
+            <input id="speed-slider" type="range" min="0.55" max="1.10" step="0.05" value="0.75" class="speed-slider flex-1 min-w-0" aria-label="מהירות הקראה" />
+            <span id="speed-value-label" dir="ltr" class="text-[11px] font-en font-bold text-brand-700 w-9 text-left shrink-0">0.75x</span>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 shrink-0 cursor-pointer select-none">
+            <input id="auto-speak-toggle" type="checkbox" checked class="w-3.5 h-3.5 rounded text-brand-600 focus:ring-brand-500 border-slate-300" />
+            הקראה אוטומטית
+          </label>
+        </div>
+      </header>
+
+      <!-- Chat Messages Feed -->
+      <main id="chat-messages" class="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-4">
+        <!-- Messages rendered here -->
+      </main>
+
+      <!-- Fallback Notice Banner (shown only if live AI fell back to offline) -->
+      <div id="fallback-banner" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2">
+        <span>החיבור ל-AI החי לא זמין כרגע — עברנו אוטומטית לתרגול אופליין כדי שתוכל להמשיך.</span>
+        <button id="dismiss-fallback-btn" type="button" class="font-bold text-amber-700 px-1">✕</button>
+      </div>
+
+      <!-- Bottom Glass Controls Area -->
+      <footer class="glass-bar border-t border-slate-200/80 px-3 pt-2.5 safe-bottom shrink-0 z-20">
+        <!-- Stuck / Hints Panel Toggle & Content -->
+        <div class="mb-2">
+          <div class="flex items-center gap-2">
+            <button id="toggle-hints-btn" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/80 text-brand-700 text-xs font-semibold active:scale-[0.99] transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+              </svg>
+              <span>תקוע? הצע לי 2 תשובות</span>
+            </button>
+            <button id="how-do-i-say-btn" type="button" class="shrink-0 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold active:scale-[0.99] transition">
+              איך אומרים...?
+            </button>
+          </div>
+
+          <div id="hints-panel" class="hidden mt-2 space-y-2 max-h-48 overflow-y-auto">
+            <!-- Dynamic hints rendered here -->
+          </div>
+        </div>
+
+        <!-- Draft Box & Language Switcher -->
+        <div class="bg-white border border-slate-300 rounded-2xl p-2 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition mb-2.5">
+          <div class="flex items-start gap-2">
+            <textarea
+              id="draft-input"
+              dir="ltr"
+              rows="2"
+              placeholder="Tap 'לחץ לדבר' or type your answer here..."
+              class="flex-1 min-w-0 font-en text-sm text-slate-900 placeholder:text-slate-400 resize-none bg-transparent focus:outline-none px-1.5 py-0.5 leading-snug"
+            ></textarea>
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <button id="lang-toggle-btn" type="button" title="שפת ההכתבה" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 border border-slate-200 transition">
+                EN
+              </button>
+              <button id="clear-draft-btn" type="button" aria-label="נקה טקסט" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition hidden">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="speech-status-row" class="hidden items-center justify-between pt-1.5 mt-1 border-t border-slate-100 px-1.5 text-[11px]">
+            <span class="flex items-center gap-1.5 text-red-600 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+              מקשיב בקצב שלך... קח את הזמן
+            </span>
+            <span id="recording-timer" dir="ltr" class="font-en text-slate-500 font-medium">0:00</span>
+          </div>
+        </div>
+
+        <!-- Push-to-Talk & Send Buttons -->
+        <div class="flex items-center gap-2.5">
+          <button
+            id="mic-btn"
+            type="button"
+            class="flex-1 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition"
+          >
+            <svg id="mic-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+            <span id="mic-label">לחץ לדבר</span>
+          </button>
+
+          <button
+            id="send-btn"
+            type="button"
+            disabled
+            class="h-12 px-5 rounded-2xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed active:scale-[0.98] transition"
+          >
+            <span>שלח</span>
+            <svg class="w-4 h-4 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="speech-unsupported-note" class="hidden text-[11px] text-amber-700 text-center mt-2">
+          הדפדפן לא תומך בהקלטה ישירה כאן — אפשר להקליד או להשתמש בהכתבה הקולית של המקלדת באייפון.
+        </p>
+      </footer>
+    </section>
+
+    <!-- ===================== SCREEN 3: END-OF-SESSION SUMMARY ===================== -->
+    <section id="summary-screen" class="hidden flex-1 flex flex-col px-5 safe-top safe-bottom overflow-y-auto">
+      <header class="flex items-center justify-between pt-3 pb-4 border-b border-slate-200 mb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">סיכום השיחה</h2>
+          <p id="summary-topic-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </div>
+      </header>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-3 gap-2.5 mb-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center">
+          <div id="stat-turns" class="text-xl font-extrabold text-brand-600">0</div>
+          <div class="text-[11px] text-slate-500 font-medium">תורות דיבור</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center">
+          <div id="stat-words" class="text-xl font-extrabold text-brand-600">0</div>
+          <div class="text-[11px] text-slate-500 font-medium">מילים שתרגלת</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 text-center">
+          <div id="stat-duration" class="text-xl font-extrabold text-brand-600">0:00</div>
+          <div class="text-[11px] text-slate-500 font-medium">זמן תרגול</div>
+        </div>
+      </div>
+
+      <!-- Loading State for Summary -->
+      <div id="summary-loading" class="hidden py-12 text-center">
+        <div class="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-sm font-medium text-slate-600">מכין לך סיכום מותאם אישית...</p>
+      </div>
+
+      <!-- Summary Content -->
+      <div id="summary-content" class="space-y-4 mb-6">
+        <!-- Grammar / Phrasing Upgrades -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            שדרוגי ניסוח ודקדוק מרכזיים
+          </h3>
+          <div id="summary-upgrades-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Vocabulary -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            מילים וביטויים שימושיים מהשיחה
+          </h3>
+          <div id="summary-vocab-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Focus Tip -->
+        <div class="bg-brand-50 border border-brand-200/80 rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-brand-700 mb-1">טיפ מיקוד לשיחה הבאה</h3>
+          <p id="summary-focus-tip" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-2.5 mt-auto pb-2">
+        <button id="copy-summary-btn" type="button" class="flex-1 h-12 rounded-2xl bg-white border border-slate-300 text-slate-800 font-bold text-sm hover:bg-slate-50 active:scale-[0.98] transition">
+          העתק סיכום
+        </button>
+        <button id="new-session-btn" type="button" class="flex-1 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm active:scale-[0.98] transition">
+          שיחה חדשה
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== SETTINGS MODAL ===================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
+      <div class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-900">הגדרות המורה</h3>
+          <button id="close-settings-btn" type="button" aria-label="סגור" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200">
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Mode Toggle -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-slate-700 mb-2">מצב שיחה</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="mode-live-btn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition">
+                AI חי (מומלץ)
+              </button>
+              <button id="mode-offline-btn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition">
+                תרגול אופליין
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice Picker -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <label for="voice-select" class="block text-xs font-bold text-slate-700 mb-2">קול הקראה באנגלית</label>
+            <select id="voice-select" dir="ltr" class="w-full font-en text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <option value="">Auto (Default English Voice)</option>
+            </select>
+            <button id="test-voice-btn" type="button" class="mt-2 text-xs font-semibold text-brand-600 hover:underline">
+              בדוק את הקול שנבחר 🔊
+            </button>
+          </div>
+
+          <!-- Optional Custom API Key / Proxy for self-hosting -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-slate-700 mb-1">הגדרת API אישי (אופציונלי לאירוח עצמי)</div>
+            <p class="text-[11px] text-slate-500 mb-2.5 leading-relaxed">
+              כאן בתצוגה האפליקציה עובדת מיד ללא הגדרה. אם תייצא את הקובץ ל-GitHub Pages או לאייפון שלך, תוכל להזין כתובת Proxy או מפתח Gemini אישי שנשמרים מקומית במכשיר בלבד.
+            </p>
+            <input id="custom-proxy-input" type="url" dir="ltr" placeholder="https://your-proxy-url.workers.dev (optional)" class="w-full font-en text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 mb-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+            <input id="custom-apikey-input" type="password" dir="ltr" placeholder="Personal Gemini API Key (optional)" class="w-full font-en text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+          </div>
+
+          <!-- iPhone PWA Guide -->
+          <div class="bg-brand-50/70 border border-brand-200/70 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-brand-800 mb-1">הוספה למסך הבית באייפון</div>
+            <p class="text-[11px] text-slate-700 leading-relaxed">
+              פתח את הקובץ ב-Safari → לחץ על כפתור השיתוף (ריבוע עם חץ למעלה) → בחר <strong>״הוסף למסך הבית״</strong>. האפליקציה תיפתח במסך מלא כמו אפליקציה רגילה.
+            </p>
+          </div>
+        </div>
+
+        <button id="save-settings-btn" type="button" class="w-full mt-5 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          שמור הגדרות
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg pointer-events-none"></div>
+
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. STATE & CONSTANTS
+     *************************************************************************/
+    const DEFAULT_GEMINI_API_KEY = ""; // Injected automatically in Canvas preview
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    const TOPICS = [
+      {
+        id: 'daily',
+        title: 'שיחה יומיומית קלילה',
+        enTitle: 'Casual Everyday Chat',
+        desc: 'הבוקר, תוכניות ליום ושיחת חולין',
+        icon: '☕',
+        scenarioKey: 'daily'
+      },
+      {
+        id: 'stocks',
+        title: 'שוק ההון והשקעות',
+        enTitle: 'Stock Market & Investing',
+        desc: 'מניות, מגמות והחלטות השקעה',
+        icon: '📈',
+        scenarioKey: 'stocks'
+      },
+      {
+        id: 'business',
+        title: 'עסקים וטכנולוגיה',
+        enTitle: 'Business & Tech',
+        desc: 'מוצרים, עבודה וסטארטאפים',
+        icon: '💼',
+        scenarioKey: 'stocks'
+      },
+      {
+        id: 'hotel',
+        title: "צ'ק-אין במלון בחו\"ל",
+        enTitle: 'Hotel Check-in Roleplay',
+        desc: 'הזמנה, בקשות לחדר ויציאה',
+        icon: '🏨',
+        scenarioKey: 'hotel'
+      },
+      {
+        id: 'travel',
+        title: 'מסעדה ונסיעות',
+        enTitle: 'Travel & Restaurant Roleplay',
+        desc: 'הזמנת אוכל, המלצות והתמצאות',
+        icon: '🍽️',
+        scenarioKey: 'hotel'
+      },
+      {
+        id: 'meeting',
+        title: 'פגישה עסקית',
+        enTitle: 'Business Meeting Roleplay',
+        desc: 'הצגת רעיונות, לוחות זמנים ודיון',
+        icon: '🤝',
+        scenarioKey: 'stocks'
+      }
+    ];
+
+    // Rich built-in offline scenarios (used as fallback or testing)
+    const OFFLINE_SCENARIOS = {
+      daily: [
+        {
+          reply: "Hey! Good to talk with you today. How is your day going so far?",
+          replyHebrew: "היי! כיף לדבר איתך היום. איך עובר עליך היום עד עכשיו?",
+          correction: null,
+          hints: [
+            { en: "My day is going pretty well so far.", he: "היום שלי עובר די טוב עד עכשיו." },
+            { en: "It started slow, but now I feel good.", he: "הוא התחיל לאט, אבל עכשיו אני מרגיש טוב." }
+          ],
+          newVocab: [
+            { word: "so far", he: "עד עכשיו", example: "My morning has been quiet so far." }
+          ]
+        },
+        {
+          reply: "That sounds nice. Did you have coffee or do anything fun this morning?",
+          replyHebrew: "זה נשמע נחמד. שתית קפה או עשית משהו כיפי הבוקר?",
+          correction: null,
+          hints: [
+            { en: "I grabbed a coffee and checked my phone.", he: "שתיתי קפה ובדקתי את הטלפון." },
+            { en: "I spent some quiet time at home.", he: "ביליתי קצת זמן שקט בבית." }
+          ],
+          newVocab: [
+            { word: "grab a coffee", he: "לחטוף / לשתות קפה", example: "Let's grab a coffee before work." }
+          ]
+        },
+        {
+          reply: "I love a calm morning like that. What is your main plan for the rest of the day?",
+          replyHebrew: "אני אוהב בוקר רגוע כזה. מה התוכנית העיקרית שלך להמשך היום?",
+          correction: {
+            original: "I am going to the work later",
+            better: "I am going to work later",
+            tipHebrew: "באנגלית אומרים go to work בלי המילה the לפני work."
+          },
+          hints: [
+            { en: "I plan to go to the gym later.", he: "אני מתכנן ללכת לחדר כושר אחר כך." },
+            { en: "I have a few tasks to finish at home.", he: "יש לי כמה משימות לסיים בבית." }
+          ],
+          newVocab: [
+            { word: "the rest of the day", he: "המשך היום", example: "I'm free for the rest of the day." }
+          ]
+        },
+        {
+          reply: "That sounds like a solid plan. Do you usually exercise in the morning or evening?",
+          replyHebrew: "זו נשמעת תוכנית מצוינת. אתה בדרך כלל מתאמן בבוקר או בערב?",
+          correction: null,
+          hints: [
+            { en: "I usually prefer working out in the morning.", he: "אני בדרך כלל מעדיף להתאמן בבוקר." },
+            { en: "Evening is easier for me after a busy day.", he: "הערב קל לי יותר אחרי יום עמוס." }
+          ],
+          newVocab: [
+            { word: "solid plan", he: "תוכנית טובה / מוצקה", example: "That sounds like a solid plan." }
+          ]
+        }
+      ],
+      hotel: [
+        {
+          reply: "Welcome to the Grand View Hotel! Do you have a reservation with us today?",
+          replyHebrew: "ברוך הבא למלון גרנד ויו! יש לך הזמנה אצלנו היום?",
+          correction: null,
+          hints: [
+            { en: "Yes, I booked a room under my name.", he: "כן, הזמנתי חדר על השם שלי." },
+            { en: "Yes, I have a reservation for three nights.", he: "כן, יש לי הזמנה לשלושה לילות." }
+          ],
+          newVocab: [
+            { word: "reservation", he: "הזמנה", example: "I have a reservation for two." }
+          ]
+        },
+        {
+          reply: "Great, I found your booking right here. Would you prefer a room on a higher floor?",
+          replyHebrew: "מעולה, מצאתי את ההזמנה שלך כאן. תעדיף חדר בקומה גבוהה יותר?",
+          correction: null,
+          hints: [
+            { en: "Yes, a quiet room on a high floor would be great.", he: "כן, חדר שקט בקומה גבוהה יהיה מעולה." },
+            { en: "Any floor is fine, thank you.", he: "כל קומה מתאימה, תודה." }
+          ],
+          newVocab: [
+            { word: "higher floor", he: "קומה גבוהה יותר", example: "Could I have a room on a higher floor?" }
+          ]
+        },
+        {
+          reply: "No problem, room 804 is quiet with a nice view. What time is breakfast helpful for you tomorrow?",
+          replyHebrew: "אין בעיה, חדר 804 שקט עם נוף יפה. באיזו שעה נוח לך לאכול ארוחת בוקר מחר?",
+          correction: {
+            original: "I want to ask about the breakfast time",
+            better: "Could you tell me when breakfast is served?",
+            tipHebrew: "ניסוח מנומס וטבעי יותר במלון הוא לשאול מתי מוגשת ארוחת הבוקר."
+          },
+          hints: [
+            { en: "We usually eat around eight in the morning.", he: "אנחנו בדרך כלל אוכלים סביב שמונה בבוקר." },
+            { en: "Is breakfast included in the room price?", he: "האם ארוחת הבוקר כלולה במחיר החדר?" }
+          ],
+          newVocab: [
+            { word: "included in the price", he: "כלול במחיר", example: "Wi-Fi is included in the price." }
+          ]
+        },
+        {
+          reply: "Breakfast is served from seven to ten on the first floor. Do you need anything else right now?",
+          replyHebrew: "ארוחת הבוקר מוגשת משבע עד עשר בקומה הראשונה. צריך עוד משהו כרגע?",
+          correction: null,
+          hints: [
+            { en: "Yes, could I get the Wi-Fi password please?", he: "כן, אפשר לקבל את סיסמת ה-Wi-Fi בבקשה?" },
+            { en: "No, that is everything. Thank you!", he: "לא, זה הכול. תודה!" }
+          ],
+          newVocab: [
+            { word: "anything else", he: "עוד משהו", example: "Do you need anything else?" }
+          ]
+        }
+      ],
+      stocks: [
+        {
+          reply: "Welcome! Let's talk about the stock market. Have you been following any companies lately?",
+          replyHebrew: "ברוך הבא! בוא נדבר על שוק ההון. עקבת אחרי חברות מסוימות לאחרונה?",
+          correction: null,
+          hints: [
+            { en: "I mostly follow big tech companies.", he: "אני עוקב בעיקר אחרי חברות טכנולוגיה גדולות." },
+            { en: "I prefer index funds over single stocks.", he: "אני מעדיף קרנות מדד על מניות בודדות." }
+          ],
+          newVocab: [
+            { word: "index funds", he: "קרנות מדד", example: "Many investors start with index funds." }
+          ]
+        },
+        {
+          reply: "That makes a lot of sense. Are you investing more for the long term or short term?",
+          replyHebrew: "זה הגיוני מאוד. אתה משקיע יותר לטווח הארוך או לטווח הקצר?",
+          correction: null,
+          hints: [
+            { en: "I definitely invest for the long term.", he: "אני לגמרי משקיע לטווח הארוך." },
+            { en: "Mostly long term, so I don't stress daily.", he: "בעיקר לטווח ארוך, כדי לא להילחץ כל יום." }
+          ],
+          newVocab: [
+            { word: "long term", he: "טווח ארוך", example: "I hold my investments for the long term." }
+          ]
+        },
+        {
+          reply: "Long-term thinking keeps things much calmer. What helps you decide when to buy?",
+          replyHebrew: "חשיבה לטווח ארוך שומרת על הרבה יותר רוגע. מה עוזר לך להחליט מתי לקנות?",
+          correction: {
+            original: "I look on the company profit",
+            better: "I look at the company's earnings",
+            tipHebrew: "באנגלית פיננסית משתמשים ב-look at וברבים earnings עבור רווחים."
+          },
+          hints: [
+            { en: "I look at revenue growth and valuation.", he: "אני מסתכל על צמיחה בהכנסות ושווי שוק." },
+            { en: "I try to buy good companies on a dip.", he: "אני מנסה לקנות חברות טובות בירידה." }
+          ],
+          newVocab: [
+            { word: "buy on a dip", he: "לקנות בירידה", example: "Long-term investors often buy on a dip." }
+          ]
+        },
+        {
+          reply: "That is a very disciplined approach. Do you also read books or podcasts about business?",
+          replyHebrew: "זו גישה מאוד ממושמעת. אתה גם קורא ספרים או שומע פודקאסטים על עסקים?",
+          correction: null,
+          hints: [
+            { en: "Yes, I read books about investing every week.", he: "כן, אני קורא ספרים על השקעות כל שבוע." },
+            { en: "I like listening to business podcasts on walks.", he: "אני אוהב לשמוע פודקאסטים עסקיים בהליכות." }
+          ],
+          newVocab: [
+            { word: "disciplined approach", he: "גישה ממושמעת", example: "Saving every month is a disciplined approach." }
+          ]
+        }
+      ]
+    };
+
+    // App State
+    const state = {
+      screen: 'welcome',
+      topic: null,
+      mode: localStorage.getItem('hamore_mode') || 'live', // 'live' | 'offline'
+      speed: parseFloat(localStorage.getItem('hamore_speed') || '0.75'),
+      autoSpeak: true,
+      listeningMode: false,
+      voiceURI: localStorage.getItem('hamore_voice') || '',
+      proxyUrl: localStorage.getItem('hamore_proxy') || '',
+      customApiKey: localStorage.getItem('hamore_apikey') || '',
+      messages: [], // { id, role: 'coach'|'user', text, replyHebrew?, correction?, hints?, newVocab? }
+      historyForApi: [],
+      offlineTurnIndex: 0,
+      collectedCorrections: [],
+      collectedVocab: [],
+      currentHints: [],
+      sessionStartMs: 0,
+      userTurns: 0,
+      userWords: 0,
+      isLoading: false,
+      speakingMsgId: null,
+      recognition: null,
+      isRecording: false,
+      dictationLang: 'en-US',
+      recStartMs: 0,
+      recTimerId: null
+    };
+
+    /*************************************************************************
+     * 2. DOM ELEMENTS
+     *************************************************************************/
+    const els = {
+      welcomeScreen: document.getElementById('welcome-screen'),
+      chatScreen: document.getElementById('chat-screen'),
+      summaryScreen: document.getElementById('summary-screen'),
+      topicGrid: document.getElementById('topic-grid'),
+      customTopicInput: document.getElementById('custom-topic-input'),
+      startCustomTopicBtn: document.getElementById('start-custom-topic-btn'),
+      welcomeSpeedBadge: document.getElementById('welcome-speed-badge'),
+      welcomeModeDot: document.getElementById('welcome-mode-dot'),
+      welcomeModeLabel: document.getElementById('welcome-mode-label'),
+
+      activeTopicTitle: document.getElementById('active-topic-title'),
+      activeModeIndicator: document.getElementById('active-mode-indicator'),
+      activeModeText: document.getElementById('active-mode-text'),
+      backToHomeBtn: document.getElementById('back-to-home-btn'),
+      toggleListenModeBtn: document.getElementById('toggle-listen-mode-btn'),
+      listenModeLabel: document.getElementById('listen-mode-label'),
+      endSessionBtn: document.getElementById('end-session-btn'),
+      speedSlider: document.getElementById('speed-slider'),
+      speedValueLabel: document.getElementById('speed-value-label'),
+      autoSpeakToggle: document.getElementById('auto-speak-toggle'),
+      chatMessages: document.getElementById('chat-messages'),
+      fallbackBanner: document.getElementById('fallback-banner'),
+      dismissFallbackBtn: document.getElementById('dismiss-fallback-btn'),
+
+      toggleHintsBtn: document.getElementById('toggle-hints-btn'),
+      howDoISayBtn: document.getElementById('how-do-i-say-btn'),
+      hintsPanel: document.getElementById('hints-panel'),
+      draftInput: document.getElementById('draft-input'),
+      langToggleBtn: document.getElementById('lang-toggle-btn'),
+      clearDraftBtn: document.getElementById('clear-draft-btn'),
+      speechStatusRow: document.getElementById('speech-status-row'),
+      recordingTimer: document.getElementById('recording-timer'),
+      micBtn: document.getElementById('mic-btn'),
+      micLabel: document.getElementById('mic-label'),
+      sendBtn: document.getElementById('send-btn'),
+      speechUnsupportedNote: document.getElementById('speech-unsupported-note'),
+
+      summaryTopicSubtitle: document.getElementById('summary-topic-subtitle'),
+      statTurns: document.getElementById('stat-turns'),
+      statWords: document.getElementById('stat-words'),
+      statDuration: document.getElementById('stat-duration'),
+      summaryLoading: document.getElementById('summary-loading'),
+      summaryContent: document.getElementById('summary-content'),
+      summaryUpgradesList: document.getElementById('summary-upgrades-list'),
+      summaryVocabList: document.getElementById('summary-vocab-list'),
+      summaryFocusTip: document.getElementById('summary-focus-tip'),
+      copySummaryBtn: document.getElementById('copy-summary-btn'),
+      newSessionBtn: document.getElementById('new-session-btn'),
+
+      settingsModal: document.getElementById('settings-modal'),
+      openSettingsWelcome: document.getElementById('open-settings-welcome'),
+      openSettingsChat: document.getElementById('open-settings-chat'),
+      closeSettingsBtn: document.getElementById('close-settings-btn'),
+      modeLiveBtn: document.getElementById('mode-live-btn'),
+      modeOfflineBtn: document.getElementById('mode-offline-btn'),
+      voiceSelect: document.getElementById('voice-select'),
+      testVoiceBtn: document.getElementById('test-voice-btn'),
+      customProxyInput: document.getElementById('custom-proxy-input'),
+      customApikeyInput: document.getElementById('custom-apikey-input'),
+      saveSettingsBtn: document.getElementById('save-settings-btn'),
+      toast: document.getElementById('toast')
+    };
+
+    /*************************************************************************
+     * 3. HELPERS (Toast, Safe Formatting, Speech Synthesis)
+     *************************************************************************/
+    let toastTimeout = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        els.toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setScreen(name) {
+      state.screen = name;
+      els.welcomeScreen.classList.toggle('hidden', name !== 'welcome');
+      els.chatScreen.classList.toggle('hidden', name !== 'chat');
+      els.summaryScreen.classList.toggle('hidden', name !== 'summary');
+      stopSpeaking();
+      stopRecording();
+    }
+
+    function updateModeUI() {
+      const isLive = state.mode === 'live';
+      els.welcomeModeDot.className = `w-2.5 h-2.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      els.welcomeModeLabel.textContent = isLive ? 'מצב AI חי פעיל' : 'מצב תרגול אופליין';
+      els.activeModeIndicator.className = `w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      els.activeModeText.textContent = isLive ? 'AI חי' : 'תרגול אופליין';
+
+      els.modeLiveBtn.className = `py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+        isLive ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+      }`;
+      els.modeOfflineBtn.className = `py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+        !isLive ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-200'
+      }`;
+    }
+
+    function updateSpeedUI() {
+      const formatted = state.speed.toFixed(2).replace(/0$/, '') + 'x';
+      els.welcomeSpeedBadge.textContent = state.speed.toFixed(2) + 'x';
+      els.speedSlider.value = state.speed.toFixed(2);
+      els.speedValueLabel.textContent = formatted;
+
+      document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+        const val = parseFloat(btn.dataset.speed);
+        const active = Math.abs(val - state.speed) < 0.03;
+        btn.className = `speed-preset-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition active:scale-95 ${
+          active
+            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }`;
+      });
+    }
+
+    // Speech Synthesis (TTS)
+    let availableVoices = [];
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const enVoices = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+      const list = enVoices.length ? enVoices : availableVoices;
+
+      els.voiceSelect.innerHTML = '';
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = 'Auto (Best Natural English Voice)';
+      els.voiceSelect.appendChild(defaultOpt);
+
+      list.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === state.voiceURI) opt.selected = true;
+        els.voiceSelect.appendChild(opt);
+      });
+    }
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function getSelectedVoice() {
+      if (!availableVoices.length && 'speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+      if (state.voiceURI) {
+        const match = availableVoices.find(v => v.voiceURI === state.voiceURI);
+        if (match) return match;
+      }
+      // Prioritize natural en-US / en-GB voices
+      const preferred = availableVoices.find(v =>
+        /en-(US|GB)/i.test(v.lang) && /(samantha|ava|allison|google|daniel|serena|natural|siri)/i.test(v.name)
+      );
+      return preferred || availableVoices.find(v => /en-US/i.test(v.lang)) || availableVoices.find(v => /en/i.test(v.lang)) || null;
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.speakingMsgId = null;
+      document.querySelectorAll('.soundwave-indicator').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.play-btn-label').forEach(el => { el.textContent = 'השמע'; });
+    }
+
+    function speakText(text, rateOverride = null, msgId = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('הדפדפן לא תומך בהקראה קולית');
+        return;
+      }
+      const wasSameMsg = msgId && state.speakingMsgId === msgId;
+      stopSpeaking();
+      if (wasSameMsg && rateOverride === null) return;
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = getSelectedVoice();
+      if (voice) utter.voice = voice;
+      utter.lang = voice ? voice.lang : 'en-US';
+      utter.rate = Math.max(0.5, Math.min(1.2, rateOverride !== null ? rateOverride : state.speed));
+      utter.pitch = 1.0;
+
+      if (msgId) {
+        state.speakingMsgId = msgId;
+        const wave = document.getElementById(`wave-${msgId}`);
+        const lbl = document.getElementById(`play-label-${msgId}`);
+        if (wave) wave.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'עצור';
+      }
+
+      utter.onend = utter.onerror = () => {
+        if (state.speakingMsgId === msgId) {
+          stopSpeaking();
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    /*************************************************************************
+     * 4. GEMINI API INTEGRATION (With Proxy / Custom Key / Canvas Fallback)
+     *************************************************************************/
+    const COACH_SYSTEM_INSTRUCTION = `You are "המורה" (The Teacher), a warm, slow-paced, patient English conversation coach for a Hebrew speaker who understands English well but pauses or freezes while speaking.
+
+Rules for every turn:
+1. Keep "reply" to 1 or 2 short, natural everyday English sentences spoken calmly and simply.
+2. End "reply" with EXACTLY ONE simple open question so the user can answer comfortably.
+3. NEVER include markdown, bullets, asterisks, or emojis inside "reply".
+4. Minor grammar mistakes: recast them naturally inside "reply" without interrupting the flow.
+5. Significant mistakes (ones that change meaning, repeat often, or block natural expression): put a gentle concise upgrade in "correction". Otherwise set "correction" to null.
+6. If the user writes a Hebrew word or asks "איך אומרים...", give the English word warmly inside "reply" and encourage them to describe missing words in English next time.
+7. Always provide 2 short, simple answer ideas in "hints" that directly answer your question, with brief Hebrew glosses.
+8. Include 0 to 2 useful expressions from your reply or the user's turn in "newVocab".
+
+Return ONLY valid JSON matching this schema:
+{
+  "reply": "1-2 short natural English sentences ending with ONE simple question.",
+  "replyHebrew": "Short accurate Hebrew translation of the reply.",
+  "correction": null OR { "original": "what user said", "better": "natural phrasing", "tipHebrew": "one concise Hebrew explanation" },
+  "hints": [
+    { "en": "Short simple answer idea 1", "he": "תרגום קצר לעברית" },
+    { "en": "Short simple answer idea 2", "he": "תרגום קצר לעברית" }
+  ],
+  "newVocab": [
+    { "word": "expression", "he": "פירוש קצר", "example": "Short example sentence" }
+  ]
+}`;
+
+    async function callGemini(payload) {
+      const apiKey = state.customApiKey.trim() || DEFAULT_GEMINI_API_KEY;
+      const endpoint = state.proxyUrl.trim()
+        ? state.proxyUrl.trim()
+        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const delays = [0, 800, 1600];
+      let lastErr = null;
+      for (let i = 0; i < delays.length; i++) {
+        if (delays[i] > 0) await new Promise(r => setTimeout(r, delays[i]));
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return JSON.parse(text);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Gemini request failed');
+    }
+
+    async function getCoachTurn(userText, isOpening = false) {
+      if (state.mode === 'offline') {
+        return getOfflineTurn();
+      }
+
+      try {
+        const promptContents = [...state.historyForApi];
+        if (isOpening) {
+          promptContents.push({
+            role: 'user',
+            parts: [{ text: `Start a warm, slow-paced English conversation about the topic: "${state.topic.enTitle}" (${state.topic.title}). Ask the first simple opening question.` }]
+          });
+        } else {
+          promptContents.push({
+            role: 'user',
+            parts: [{ text: userText }]
+          });
+        }
+
+        const payload = {
+          systemInstruction: { parts: [{ text: COACH_SYSTEM_INSTRUCTION }] },
+          contents: promptContents,
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.7
+          }
+        };
+
+        const parsed = await callGemini(payload);
+        // Save clean conversation history for next turns
+        if (!isOpening) {
+          state.historyForApi.push({ role: 'user', parts: [{ text: userText }] });
+        }
+        state.historyForApi.push({ role: 'model', parts: [{ text: parsed.reply }] });
+        return {
+          reply: parsed.reply || "Good point! Could you tell me a bit more about that?",
+          replyHebrew: parsed.replyHebrew || "",
+          correction: parsed.correction && parsed.correction.better ? parsed.correction : null,
+          hints: Array.isArray(parsed.hints) ? parsed.hints.slice(0, 2) : [],
+          newVocab: Array.isArray(parsed.newVocab) ? parsed.newVocab : []
+        };
+      } catch (e) {
+        // Transparent graceful fallback to built-in offline scenario
+        els.fallbackBanner.classList.remove('hidden');
+        return getOfflineTurn();
+      }
+    }
+
+    function getOfflineTurn() {
+      const key = (state.topic && state.topic.scenarioKey) || 'daily';
+      const script = OFFLINE_SCENARIOS[key] || OFFLINE_SCENARIOS.daily;
+      const item = script[state.offlineTurnIndex % script.length];
+      state.offlineTurnIndex += 1;
+      return { ...item };
+    }
+
+    /*************************************************************************
+     * 5. UI RENDERING (Topics, Messages, Hints, Summary)
+     *************************************************************************/
+    function renderTopics() {
+      els.topicGrid.innerHTML = '';
+      TOPICS.forEach(t => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-right bg-white border border-slate-200/90 hover:border-brand-400 hover:shadow-md rounded-2xl p-3.5 transition active:scale-[0.98] flex flex-col gap-1.5';
+        card.innerHTML = `
+          <span class="text-2xl leading-none">${t.icon}</span>
+          <span class="text-sm font-bold text-slate-900 leading-snug">${t.title}</span>
+          <span class="text-[11px] text-slate-500 leading-snug">${t.desc}</span>
+        `;
+        card.addEventListener('click', () => startSession(t));
+        els.topicGrid.appendChild(card);
+      });
+    }
+
+    function renderLoadingBubble() {
+      const wrap = document.createElement('div');
+      wrap.id = 'typing-indicator';
+      wrap.className = 'flex justify-start msg-enter';
+      wrap.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-md px-4 py-3 shadow-sm flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-400 animate-bounce"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0.15s"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0.3s"></span>
+        </div>
+      `;
+      els.chatMessages.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    function removeLoadingBubble() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+      });
+    }
+
+    function appendMessage(msg) {
+      state.messages.push(msg);
+      const row = document.createElement('div');
+      row.className = 'msg-enter space-y-2';
+
+      if (msg.role === 'user') {
+        row.className += ' flex flex-col items-end';
+        const isHebrew = /[\u0590-\u05FF]/.test(msg.text);
+        const bubble = document.createElement('div');
+        bubble.dir = isHebrew ? 'rtl' : 'ltr';
+        bubble.className = `max-w-[85%] rounded-2xl rounded-tr-md bg-brand-600 text-white px-4 py-2.5 text-sm shadow-sm leading-relaxed ${isHebrew ? 'text-right' : 'font-en text-left'}`;
+        bubble.textContent = msg.text;
+        row.appendChild(bubble);
+      } else {
+        // Coach message (strictly LTR English content)
+        const container = document.createElement('div');
+        container.className = 'max-w-[92%] space-y-2';
+
+        // Optional non-intrusive Coaching Upgrade card
+        if (msg.correction && msg.correction.better) {
+          const corrCard = document.createElement('div');
+          corrCard.className = 'bg-amber-50/90 border border-amber-200/90 rounded-2xl p-3 text-right';
+          const betterSafe = msg.correction.better;
+          corrCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-amber-800">שדרוג ניסוח מהיר</span>
+              <button type="button" class="corr-play-btn text-[11px] font-semibold text-amber-800 bg-white border border-amber-200 rounded-lg px-2 py-0.5 hover:bg-amber-100 transition">
+                🔊 שמע
+              </button>
+            </div>
+            <div dir="ltr" class="font-en text-sm font-semibold text-slate-900 text-left mb-1"></div>
+            <p class="text-xs text-amber-900/90 leading-snug"></p>
+          `;
+          corrCard.querySelector('div[dir="ltr"]').textContent = betterSafe;
+          corrCard.querySelector('p').textContent = msg.correction.tipHebrew || '';
+          corrCard.querySelector('.corr-play-btn').addEventListener('click', () => speakText(betterSafe, Math.max(0.6, state.speed - 0.1)));
+          container.appendChild(corrCard);
+        }
+
+        // Main Coach Bubble
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-white border border-slate-200/90 rounded-2xl rounded-tl-md p-3.5 shadow-sm';
+
+        // English Text (can be blurred in Listening Mode)
+        const textWrap = document.createElement('div');
+        textWrap.dir = 'ltr';
+        textWrap.className = `coach-en-text font-en text-[15px] text-slate-900 text-left leading-relaxed cursor-pointer ${state.listeningMode ? 'blurred-text' : ''}`;
+        textWrap.textContent = msg.text;
+        textWrap.title = 'לחץ להצגה / הסתרה';
+        textWrap.addEventListener('click', () => {
+          textWrap.classList.toggle('blurred-text');
+        });
+        bubble.appendChild(textWrap);
+
+        // Optional Hebrew translation (hidden by default)
+        const heWrap = document.createElement('div');
+        heWrap.className = 'hidden mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600 text-right leading-relaxed';
+        heWrap.textContent = msg.replyHebrew || '';
+        bubble.appendChild(heWrap);
+
+        // Action Controls Bar
+        const controls = document.createElement('div');
+        controls.className = 'flex items-center justify-between flex-wrap gap-1.5 mt-3 pt-2 border-t border-slate-100';
+
+        const leftBtns = document.createElement('div');
+        leftBtns.className = 'flex items-center gap-1.5';
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition active:scale-95';
+        playBtn.innerHTML = `
+          <span id="wave-${msg.id}" class="soundwave-indicator hidden items-end gap-[2px] h-3.5">
+            <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+          </span>
+          <span id="play-label-${msg.id}" class="play-btn-label">השמע</span>
+        `;
+        playBtn.addEventListener('click', () => speakText(msg.text, null, msg.id));
+
+        const slowBtn = document.createElement('button');
+        slowBtn.type = 'button';
+        slowBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95';
+        slowBtn.textContent = 'איטי יותר 0.6x';
+        slowBtn.addEventListener('click', () => speakText(msg.text, 0.6, msg.id));
+
+        leftBtns.appendChild(playBtn);
+        leftBtns.appendChild(slowBtn);
+        controls.appendChild(leftBtns);
+
+        if (msg.replyHebrew) {
+          const trBtn = document.createElement('button');
+          trBtn.type = 'button';
+          trBtn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:bg-slate-100 transition';
+          trBtn.textContent = 'תרגום';
+          trBtn.addEventListener('click', () => {
+            const isHidden = heWrap.classList.toggle('hidden');
+            trBtn.textContent = isHidden ? 'תרגום' : 'הסתר תרגום';
+          });
+          controls.appendChild(trBtn);
+        }
+
+        bubble.appendChild(controls);
+        container.appendChild(bubble);
+        row.appendChild(container);
+      }
+
+      els.chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function renderHintsPanel() {
+      els.hintsPanel.innerHTML = '';
+      if (!state.currentHints.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-xs text-slate-500 bg-white border border-slate-200 rounded-xl p-3 text-center';
+        empty.textContent = 'אין כרגע דוגמאות — נסה לענות במשפט קצר משלך או לחץ על "איך אומרים...?"';
+        els.hintsPanel.appendChild(empty);
+        return;
+      }
+
+      state.currentHints.forEach(h => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-indigo-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-sm';
+        card.innerHTML = `
+          <button type="button" class="use-hint-btn flex-1 min-w-0 text-left">
+            <div dir="ltr" class="font-en text-xs font-semibold text-slate-900 leading-snug"></div>
+            <div class="text-[11px] text-slate-500 text-right mt-0.5 leading-snug"></div>
+          </button>
+          <button type="button" class="hint-listen-btn shrink-0 w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center hover:bg-brand-100 active:scale-95 transition" aria-label="שמע תשובה לדוגמה">
+            🔊
+          </button>
+        `;
+        card.querySelector('div[dir="ltr"]').textContent = h.en;
+        card.querySelectorAll('div')[1].textContent = h.he || '';
+
+        card.querySelector('.use-hint-btn').addEventListener('click', () => {
+          els.draftInput.value = h.en;
+          updateDraftControls();
+          els.hintsPanel.classList.add('hidden');
+          els.draftInput.focus();
+          showToast('הוכנס לתיבה — אפשר להקריא או לערוך ולשלוח');
+        });
+        card.querySelector('.hint-listen-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakText(h.en, state.speed);
+        });
+        els.hintsPanel.appendChild(card);
+      });
+    }
+
+    /*************************************************************************
+     * 6. CONVERSATION FLOW
+     *************************************************************************/
+    async function startSession(topic) {
+      state.topic = topic;
+      state.messages = [];
+      state.historyForApi = [];
+      state.offlineTurnIndex = 0;
+      state.collectedCorrections = [];
+      state.collectedVocab = [];
+      state.currentHints = [];
+      state.sessionStartMs = Date.now();
+      state.userTurns = 0;
+      state.userWords = 0;
+
+      els.activeTopicTitle.textContent = topic.title;
+      els.chatMessages.innerHTML = '';
+      els.hintsPanel.classList.add('hidden');
+      els.fallbackBanner.classList.add('hidden');
+      els.draftInput.value = '';
+      updateDraftControls();
+      updateModeUI();
+      setScreen('chat');
+
+      state.isLoading = true;
+      renderLoadingBubble();
+      const firstTurn = await getCoachTurn('', true);
+      removeLoadingBubble();
+      state.isLoading = false;
+
+      handleCoachTurnData(firstTurn);
+    }
+
+    function handleCoachTurnData(turn) {
+      const msgId = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      if (turn.correction && turn.correction.better) {
+        state.collectedCorrections.push(turn.correction);
+      }
+      if (Array.isArray(turn.newVocab)) {
+        turn.newVocab.forEach(v => {
+          if (v && v.word && !state.collectedVocab.some(ev => ev.word.toLowerCase() === v.word.toLowerCase())) {
+            state.collectedVocab.push(v);
+          }
+        });
+      }
+      state.currentHints = Array.isArray(turn.hints) ? turn.hints : [];
+      renderHintsPanel();
+
+      appendMessage({
+        id: msgId,
+        role: 'coach',
+        text: turn.reply,
+        replyHebrew: turn.replyHebrew,
+        correction: turn.correction
+      });
+
+      if (state.autoSpeak) {
+        speakText(turn.reply, null, msgId);
+      }
+    }
+
+    async function sendUserMessage() {
+      const text = els.draftInput.value.trim();
+      if (!text || state.isLoading) return;
+
+      stopRecording();
+      stopSpeaking();
+      els.hintsPanel.classList.add('hidden');
+
+      // Update stats
+      state.userTurns += 1;
+      state.userWords += text.split(/\s+/).filter(Boolean).length;
+
+      appendMessage({
+        id: 'u_' + Date.now(),
+        role: 'user',
+        text
+      });
+
+      els.draftInput.value = '';
+      updateDraftControls();
+
+      state.isLoading = true;
+      renderLoadingBubble();
+      const turn = await getCoachTurn(text, false);
+      removeLoadingBubble();
+      state.isLoading = false;
+
+      handleCoachTurnData(turn);
+    }
+
+    async function openSummary() {
+      stopSpeaking();
+      stopRecording();
+      setScreen('summary');
+
+      const durationMs = Date.now() - state.sessionStartMs;
+      els.summaryTopicSubtitle.textContent = state.topic ? state.topic.title : '';
+      els.statTurns.textContent = String(state.userTurns);
+      els.statWords.textContent = String(state.userWords);
+      els.statDuration.textContent = formatDuration(durationMs);
+
+      els.summaryLoading.classList.remove('hidden');
+      els.summaryContent.classList.add('hidden');
+
+      let summaryData = null;
+      if (state.mode === 'live' && state.userTurns >= 1) {
+        try {
+          const transcript = state.messages
+            .map(m => `${m.role === 'user' ? 'User' : 'Coach'}: ${m.text}`)
+            .join('\n');
+          const payload = {
+            contents: [{
+              role: 'user',
+              parts: [{
+                text: `Based on this English coaching conversation, return ONLY valid JSON for a Hebrew-speaking learner summary:
+{
+  "upgrades": [
+    { "original": "what user said or similar", "better": "natural phrasing", "tipHebrew": "short Hebrew explanation" }
+  ],
+  "vocab": [
+    { "word": "expression", "he": "פירוש קצר", "example": "Short example sentence" }
+  ],
+  "focusTip": "One practical, encouraging Hebrew focus tip for the next session."
+}
+Include 2-3 upgrades, 3-5 useful vocab items. Conversation:\n${transcript}`
+              }]
+            }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+          };
+          summaryData = await callGemini(payload);
+        } catch (e) {
+          summaryData = null;
+        }
+      }
+
+      if (!summaryData) {
+        summaryData = {
+          upgrades: state.collectedCorrections.length ? state.collectedCorrections.slice(0, 3) : [
+            {
+              original: "Let me think a second",
+              better: "Give me a moment to think",
+              tipHebrew: "ביטוי טבעי שנותן לך זמן לחשוב תוך כדי שיחה בלי להיתקע."
+            }
+          ],
+          vocab: state.collectedVocab.length ? state.collectedVocab.slice(0, 5) : [
+            { word: "so far", he: "עד עכשיו", example: "The conversation is going great so far." }
+          ],
+          focusTip: "בשיחה הבאה נסה לענות במשפט אחד פשוט קודם, ורק אחר כך להוסיף פרט אחד קטן — זה בונה שטף בלי לחץ."
+        };
+      }
+
+      renderSummaryData(summaryData);
+      els.summaryLoading.classList.add('hidden');
+      els.summaryContent.classList.remove('hidden');
+    }
+
+    function renderSummaryData(data) {
+      els.summaryUpgradesList.innerHTML = '';
+      (data.upgrades || []).forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1';
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-amber-800">כך אמרת ← טבעי יותר</span>
+            <button type="button" class="text-[11px] font-semibold text-amber-800 bg-white border border-amber-200 px-2 py-0.5 rounded-lg">🔊</button>
+          </div>
+          <div dir="ltr" class="font-en text-xs text-slate-500 line-through text-left"></div>
+          <div dir="ltr" class="font-en text-sm font-semibold text-slate-900 text-left"></div>
+          <p class="text-xs text-slate-700 leading-snug"></p>
+        `;
+        const ltrDivs = div.querySelectorAll('div[dir="ltr"]');
+        ltrDivs[0].textContent = u.original || '';
+        ltrDivs[1].textContent = u.better || '';
+        div.querySelector('p').textContent = u.tipHebrew || '';
+        div.querySelector('button').addEventListener('click', () => speakText(u.better || '', state.speed));
+        els.summaryUpgradesList.appendChild(div);
+      });
+
+      els.summaryVocabList.innerHTML = '';
+      (data.vocab || []).forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2';
+        div.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span dir="ltr" class="font-en text-sm font-bold text-slate-900"></span>
+              <span class="text-xs text-emerald-700 font-semibold"></span>
+            </div>
+            <div dir="ltr" class="font-en text-xs text-slate-500 text-left mt-0.5"></div>
+          </div>
+          <button type="button" class="shrink-0 w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-100">🔊</button>
+        `;
+        div.querySelectorAll('span')[0].textContent = v.word || '';
+        div.querySelectorAll('span')[1].textContent = v.he || '';
+        div.querySelector('div[dir="ltr"]').textContent = v.example || '';
+        div.querySelector('button').addEventListener('click', () => speakText(`${v.word}. ${v.example || ''}`, state.speed));
+        els.summaryVocabList.appendChild(div);
+      });
+
+      els.summaryFocusTip.textContent = data.focusTip || '';
+      window.__lastSummaryData = data;
+    }
+
+    /*************************************************************************
+     * 7. PRESSURE-FREE PUSH-TO-TALK (Web Speech API)
+     *************************************************************************/
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function initSpeechRecognition() {
+      if (!SpeechRecognitionAPI) {
+        els.speechUnsupportedNote.classList.remove('hidden');
+        return null;
+      }
+      const rec = new SpeechRecognitionAPI();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = state.dictationLang;
+
+      let baseText = '';
+
+      rec.onstart = () => {
+        state.isRecording = true;
+        baseText = els.draftInput.value.trim();
+        if (baseText) baseText += ' ';
+        els.micBtn.className = 'flex-1 h-12 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm recording-pulse active:scale-[0.98] transition';
+        els.micLabel.textContent = 'מקשיב... לחץ לעצור';
+        els.speechStatusRow.classList.remove('hidden');
+        els.speechStatusRow.classList.add('flex');
+        state.recStartMs = Date.now();
+        clearInterval(state.recTimerId);
+        els.recordingTimer.textContent = '0:00';
+        state.recTimerId = setInterval(() => {
+          els.recordingTimer.textContent = formatDuration(Date.now() - state.recStartMs);
+        }, 500);
+      };
+
+      rec.onresult = (event) => {
+        let finalStr = '';
+        let interimStr = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalStr += transcript + ' ';
+          } else {
+            interimStr += transcript;
+          }
+        }
+        els.draftInput.value = (baseText + finalStr + interimStr).trimStart();
+        updateDraftControls();
+      };
+
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          showToast('נדרשת הרשאת מיקרופון בדפדפן');
+        }
+        stopRecording();
+      };
+
+      rec.onend = () => {
+        if (state.isRecording) {
+          stopRecordingUI();
+        }
+      };
+
+      return rec;
+    }
+
+    function stopRecordingUI() {
+      state.isRecording = false;
+      clearInterval(state.recTimerId);
+      els.micBtn.className = 'flex-1 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition';
+      els.micLabel.textContent = 'לחץ לדבר';
+      els.speechStatusRow.classList.add('hidden');
+      els.speechStatusRow.classList.remove('flex');
+    }
+
+    function stopRecording() {
+      if (state.recognition && state.isRecording) {
+        try { state.recognition.stop(); } catch (e) {}
+      }
+      stopRecordingUI();
+    }
+
+    function toggleRecording() {
+      if (!SpeechRecognitionAPI) {
+        showToast('השתמש בהכתבה של המקלדת באייפון');
+        els.draftInput.focus();
+        return;
+      }
+      if (state.isRecording) {
+        stopRecording();
+        return;
+      }
+      stopSpeaking();
+      state.recognition = initSpeechRecognition();
+      if (state.recognition) {
+        state.recognition.lang = state.dictationLang;
+        try {
+          state.recognition.start();
+        } catch (e) {
+          stopRecordingUI();
+        }
+      }
+    }
+
+    function updateDraftControls() {
+      const hasText = els.draftInput.value.trim().length > 0;
+      els.sendBtn.disabled = !hasText || state.isLoading;
+      els.clearDraftBtn.classList.toggle('hidden', !hasText);
+    }
+
+    /*************************************************************************
+     * 8. EVENT LISTENERS
+     *************************************************************************/
+    // Speed presets on welcome screen
+    document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.speed = parseFloat(btn.dataset.speed);
+        localStorage.setItem('hamore_speed', String(state.speed));
+        updateSpeedUI();
+      });
+    });
+
+    // Live speed slider in chat
+    els.speedSlider.addEventListener('input', () => {
+      state.speed = parseFloat(els.speedSlider.value);
+      localStorage.setItem('hamore_speed', String(state.speed));
+      updateSpeedUI();
+    });
+
+    els.autoSpeakToggle.addEventListener('change', () => {
+      state.autoSpeak = els.autoSpeakToggle.checked;
+    });
+
+    // Custom topic start
+    els.startCustomTopicBtn.addEventListener('click', () => {
+      const val = els.customTopicInput.value.trim();
+      if (!val) {
+        showToast('כתוב נושא או בחר מהכרטיסים למעלה');
+        return;
+      }
+      startSession({
+        id: 'custom',
+        title: val,
+        enTitle: val,
+        scenarioKey: 'daily'
+      });
+    });
+
+    els.customTopicInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') els.startCustomTopicBtn.click();
+    });
+
+    // Navigation
+    els.backToHomeBtn.addEventListener('click', () => setScreen('welcome'));
+    els.endSessionBtn.addEventListener('click', openSummary);
+    els.newSessionBtn.addEventListener('click', () => setScreen('welcome'));
+    els.dismissFallbackBtn.addEventListener('click', () => els.fallbackBanner.classList.add('hidden'));
+
+    // Listening mode toggle (blur/unblur coach English text)
+    els.toggleListenModeBtn.addEventListener('click', () => {
+      state.listeningMode = !state.listeningMode;
+      els.listenModeLabel.textContent = state.listeningMode ? 'הצג טקסט' : 'הסתר טקסט';
+      els.toggleListenModeBtn.className = `h-9 px-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1 active:scale-95 transition ${
+        state.listeningMode
+          ? 'border-brand-500 bg-brand-50 text-brand-700'
+          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+      }`;
+      document.querySelectorAll('.coach-en-text').forEach(el => {
+        el.classList.toggle('blurred-text', state.listeningMode);
+      });
+    });
+
+    // Hints & "How do I say...?"
+    els.toggleHintsBtn.addEventListener('click', () => {
+      els.hintsPanel.classList.toggle('hidden');
+    });
+
+    els.howDoISayBtn.addEventListener('click', () => {
+      state.dictationLang = 'he-IL';
+      els.langToggleBtn.textContent = 'עב';
+      els.draftInput.dir = 'rtl';
+      els.draftInput.value = 'איך אומרים באנגלית ';
+      els.draftInput.focus();
+      updateDraftControls();
+      showToast('השלם את המילה בעברית ושלח למורה');
+    });
+
+    // Dictation Language Toggle
+    els.langToggleBtn.addEventListener('click', () => {
+      if (state.dictationLang === 'en-US') {
+        state.dictationLang = 'he-IL';
+        els.langToggleBtn.textContent = 'עב';
+        els.draftInput.dir = 'rtl';
+        els.draftInput.placeholder = 'כתוב או דבר שאלה בעברית...';
+      } else {
+        state.dictationLang = 'en-US';
+        els.langToggleBtn.textContent = 'EN';
+        els.draftInput.dir = 'ltr';
+        els.draftInput.placeholder = "Tap 'לחץ לדבר' or type your answer here...";
+      }
+      if (state.isRecording) {
+        stopRecording();
+        showToast('שפת ההכתבה הוחלפה — לחץ שוב לדבר');
+      }
+    });
+
+    // Draft & Input controls
+    els.draftInput.addEventListener('input', updateDraftControls);
+    els.draftInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    });
+    els.clearDraftBtn.addEventListener('click', () => {
+      els.draftInput.value = '';
+      updateDraftControls();
+      els.draftInput.focus();
+    });
+    els.micBtn.addEventListener('click', toggleRecording);
+    els.sendBtn.addEventListener('click', sendUserMessage);
+
+    // Copy summary button (safe execCommand fallback for iframes)
+    els.copySummaryBtn.addEventListener('click', () => {
+      const data = window.__lastSummaryData;
+      if (!data) return;
+      const lines = [
+        `סיכום שיחה עם המורה — ${state.topic ? state.topic.title : ''}`,
+        `תורות דיבור: ${state.userTurns} | מילים: ${state.userWords}`,
+        '',
+        'שדרוגי ניסוח:'
+      ];
+      (data.upgrades || []).forEach(u => lines.push(`- ${u.better} (${u.tipHebrew})`));
+      lines.push('', 'מילים חדשות:');
+      (data.vocab || []).forEach(v => lines.push(`- ${v.word}: ${v.he}`));
+      lines.push('', `טיפ להמשך: ${data.focusTip || ''}`);
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('הסיכום הועתק!');
+      } catch (e) {
+        showToast('לא ניתן להעתיק כרגע');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Settings Modal
+    function openSettings() {
+      populateVoices();
+      els.customProxyInput.value = state.proxyUrl;
+      els.customApikeyInput.value = state.customApiKey;
+      updateModeUI();
+      els.settingsModal.classList.remove('hidden');
+    }
+    els.openSettingsWelcome.addEventListener('click', openSettings);
+    els.openSettingsChat.addEventListener('click', openSettings);
+    els.closeSettingsBtn.addEventListener('click', () => els.settingsModal.classList.add('hidden'));
+    els.settingsModal.addEventListener('click', (e) => {
+      if (e.target === els.settingsModal) els.settingsModal.classList.add('hidden');
+    });
+
+    els.modeLiveBtn.addEventListener('click', () => {
+      state.mode = 'live';
+      updateModeUI();
+    });
+    els.modeOfflineBtn.addEventListener('click', () => {
+      state.mode = 'offline';
+      updateModeUI();
+    });
+    els.testVoiceBtn.addEventListener('click', () => {
+      state.voiceURI = els.voiceSelect.value;
+      speakText("Hello! I am your English coach. Take your time and speak whenever you are ready.", state.speed);
+    });
+    els.saveSettingsBtn.addEventListener('click', () => {
+      state.voiceURI = els.voiceSelect.value;
+      state.proxyUrl = els.customProxyInput.value.trim();
+      state.customApiKey = els.customApikeyInput.value.trim();
+      localStorage.setItem('hamore_mode', state.mode);
+      localStorage.setItem('hamore_voice', state.voiceURI);
+      localStorage.setItem('hamore_proxy', state.proxyUrl);
+      localStorage.setItem('hamore_apikey', state.customApiKey);
+      updateModeUI();
+      els.settingsModal.classList.add('hidden');
+      showToast('ההגדרות נשמרו');
+    });
+
+    // Initialize App
+    renderTopics();
+    updateSpeedUI();
+    updateModeUI();
+  </script>
+</body>
+</html>
